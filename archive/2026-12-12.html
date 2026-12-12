@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>
+  // Applied before first paint so switching to dark mode once never causes
+  // a flash of the light theme on every later page load.
+  (function () {
+    try {
+      if (localStorage.getItem('manojTheme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manoj's Daily Briefing — Saturday, 12 December 2026</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.png" type="image/png">
+<link rel="apple-touch-icon" href="../icon.png">
+<meta name="theme-color" content="#1a2a4a">
+<style>
+  :root {
+    --navy: #1a2a4a;
+    --accent: #1a2a4a;
+    --cream: #f4f4f2;
+    --card-bg: #ffffff;
+    --text: #1a1a1a;
+    --muted: #767676;
+    --source: #999999;
+    --rule: #d8d4c8;
+    --paywall-bg: #fff4e6;
+    --paywall-text: #92400e;
+    --paywall-border: #f0d2a6;
+  }
+  [data-theme="dark"] {
+    --navy: #24406e;
+    --accent: #8fb0e8;
+    --cream: #14181f;
+    --card-bg: #1f2530;
+    --text: #e8e8e6;
+    --muted: #a8a8a8;
+    --source: #8a8a8a;
+    --rule: #333844;
+    --paywall-bg: #3a2c14;
+    --paywall-text: #f0c987;
+    --paywall-border: #5a4520;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--text);
+  }
+  .masthead {
+    background: var(--navy);
+    padding: 32px 20px;
+    text-align: center;
+  }
+  .masthead h1 {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+  .masthead .date {
+    display: block;
+    margin-top: 8px;
+    color: #c9d2e3;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .masthead-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .masthead-controls select,
+  .masthead-controls button {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #3a4a6a;
+    background: #22345c;
+    color: #fff;
+    cursor: pointer;
+  }
+  .bookmarks-toggle.active {
+    background: #e9b949;
+    border-color: #e9b949;
+    color: #1a2a4a;
+  }
+  #bookmarks-view {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px 20px 60px;
+  }
+  #bookmarks-view[hidden] {
+    display: none;
+  }
+  .bookmarks-empty {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+    padding: 20px 0;
+    text-align: center;
+  }
+  .intro {
+    max-width: 680px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    text-align: center;
+  }
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px 20px 60px;
+  }
+  .section {
+    margin-top: 32px;
+  }
+  .section h2 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 6px;
+    margin: 0 0 14px;
+  }
+  .story {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .story:last-child {
+    border-bottom: none;
+  }
+  .headline {
+    display: block;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--accent);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+  .headline:hover {
+    text-decoration: underline;
+  }
+  .summary {
+    margin: 6px 0 8px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .source {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-variant: small-caps;
+    letter-spacing: 0.5px;
+  }
+  .source a {
+    color: var(--source);
+    text-decoration: none;
+  }
+  .source a:hover {
+    text-decoration: underline;
+  }
+  .no-story {
+    padding: 6px 0 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    color: var(--source);
+    font-style: italic;
+  }
+  .paywall {
+    display: inline-block;
+    margin-top: 6px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: var(--paywall-text);
+    background: var(--paywall-bg);
+    border: 1px solid var(--paywall-border);
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+  .pubdate {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: var(--source);
+  }
+  .share-btn, .bookmark-btn {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--accent);
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 4px 12px;
+    cursor: pointer;
+  }
+  .bookmark-btn {
+    margin-left: 6px;
+  }
+  .bookmark-btn.active {
+    background: var(--accent);
+    color: var(--cream);
+    border-color: var(--accent);
+  }
+  .top-picks {
+    max-width: 680px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+  }
+  .top-picks-label {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .pick {
+    display: block;
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .pick-topic {
+    display: block;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+  }
+  .pick-headline {
+    display: block;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .filter-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--cream);
+    border-bottom: 1px solid var(--rule);
+    padding: 10px 20px;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    flex: 0 0 auto;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--accent);
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--navy);
+    color: #ffffff;
+    border-color: var(--navy);
+  }
+  .section[hidden],
+  .filter-bar[hidden],
+  .top-picks[hidden],
+  .intro[hidden],
+  main[hidden] {
+    display: none;
+  }
+  footer {
+    max-width: 680px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: var(--source);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="masthead">
+    <h1>Manoj's Daily Briefing</h1>
+    <span class="date">Saturday, 12 December 2026, Updated as of 00:28 GMT</span>
+    <div class="masthead-controls">
+      <select onchange="if (this.value) { window.location.href = this.value; }" aria-label="Jump to a previous edition" style="margin-top:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid #3a4a6a;background:#22345c;color:#fff;"><option value="https://williamgitty.github.io/manoj-daily-briefing/">Today</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-12.html" selected>Saturday, 12 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-11.html">Friday, 11 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-10.html">Thursday, 10 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-09.html">Wednesday, 09 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-08.html">Tuesday, 08 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-07.html">Monday, 07 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-06.html">Sunday, 06 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-05.html">Saturday, 05 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-04.html">Friday, 04 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-03.html">Thursday, 03 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-02.html">Wednesday, 02 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-11-30.html">Monday, 30 November 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-11-29.html">Sunday, 29 November 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-11-28.html">Saturday, 28 November 2026</option></select>
+      <button type="button" id="theme-toggle" aria-label="Toggle dark mode">&#127769; Dark mode</button>
+      <button type="button" id="bookmarks-toggle" class="bookmarks-toggle" aria-label="View bookmarked stories">&#128278; Bookmarks (<span id="bookmarks-count">0</span>)</button>
+    </div>
+  </div>
+  <div class="top-picks">
+    <div class="top-picks-label">Right now</div>
+      <a class="pick" href="https://news.google.com/rss/articles/CBMic0FVX3lxTE9NbWJ3THNqS1RGT0N4TExJRWgtSVN3T3I2Vkt1cTEwWC1Wd0lLQjZ2dXlQNHpHTUlmaTNHcXNZQjlYZ01SRWMwb1lRU282VU5obTgyNXc3cExiVXJFVDMyNTF2bWtENjFHRUg0UXRROXBwS2M?oc=5" target="_blank" rel="noopener">
+        <span class="pick-topic">Rajasthan Royals</span>
+        <span class="pick-headline">Rajasthan Royals Squad - Auction Tracker IPL 2027 - Cricbuzz</span>
+      </a>
+      <a class="pick" href="https://www.theguardian.com/us-news/live/2026/dec/11/senate-shutdown-bill-funding-donald-trump-latest-news-updates" target="_blank" rel="noopener">
+        <span class="pick-topic">Politics — Global</span>
+        <span class="pick-headline">Senate advances short-term funding bill to avert shutdown; Trump and Putin discuss Ukraine ceasefire – US politics live</span>
+      </a>
+      <a class="pick" href="https://www.bbc.co.uk/news/articles/c8zx9qzlpwk9o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">
+        <span class="pick-topic">Health &amp; Fitness</span>
+        <span class="pick-headline">Outdated &#x27;no water&#x27; advice for surgery patients scrapped by NHS</span>
+      </a>
+  </div>
+  <nav class="filter-bar"><button type="button" class="chip active" data-topic="all">All</button><button type="button" class="chip" data-topic="tech">Tech</button><button type="button" class="chip" data-topic="ai">AI</button><button type="button" class="chip" data-topic="politics_uk">Politics — UK</button><button type="button" class="chip" data-topic="politics_global">Politics — Global</button><button type="button" class="chip" data-topic="health">Health &amp; Fitness</button><button type="button" class="chip" data-topic="bcci">BCCI</button><button type="button" class="chip" data-topic="rajasthan_royals">Rajasthan Royals</button><button type="button" class="chip" data-topic="cricket">Cricket</button><button type="button" class="chip" data-topic="sport">Sport</button><button type="button" class="chip" data-topic="india">India News</button></nav>
+  <p class="intro">All stories below were published within the last 24 hours, pulled directly from source RSS feeds. Where a section has no qualifying story, that is stated explicitly.</p>
+  <main>
+      <section class="section" data-topic="tech">
+        <h2>Tech</h2>
+        <article class="story" data-id="https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video" data-title="Google’s SynthID Detector is checking for C2PA metadata now" data-summary="Now Google&#x27;s SynthID Detector can also spot C2PA content credentials, to flag more instances of AI-generated or AI-edited media, and give background on how it was made. SynthID is a Google-developed watermarking approach that can indicate if an upload was made or edited with AI, but it&#x27;s only supported by a few companies currently, including […]" data-source="The Verge" data-published="2026-12-11T23:13:05+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video" target="_blank" rel="noopener">Google’s SynthID Detector is checking for C2PA metadata now</a>
+          <p class="summary">Now Google&#x27;s SynthID Detector can also spot C2PA content credentials, to flag more instances of AI-generated or AI-edited media, and give background on how it was made. SynthID is a Google-developed watermarking approach that can indicate if an upload was made or edited with AI, but it&#x27;s only supported by a few companies currently, including […]</p>
+          <span class="source"><a href="https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video" target="_blank" rel="noopener">The Verge</a> &middot; <span class="pubdate">11 Dec, 23:13</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Google’s SynthID Detector is checking for C2PA metadata now" data-url="https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://arstechnica.com/health/2026/12/report-healthcare-ceos-made-17m-on-average-last-year-a-19-increase/" data-title="As medical bills crush Americans, healthcare CEOs take home $4.3B: Report" data-summary="From hefty hospital bills to pricey prescription drugs and skyrocketing insurance premiums, Americans struggled to afford healthcare this year—and CEOs of healthcare companies continued to amass stunning wealth. An analysis published by Stat on Friday found that in fiscal year 2025, CEOs of 237 top health care companies made an average of $17 million, up from an average of $14.3 million in 2024, marking a 19 percent increase in their compensation." data-source="Ars Technica" data-published="2026-12-11T22:44:19+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://arstechnica.com/health/2026/12/report-healthcare-ceos-made-17m-on-average-last-year-a-19-increase/" target="_blank" rel="noopener">As medical bills crush Americans, healthcare CEOs take home $4.3B: Report</a>
+          <p class="summary">From hefty hospital bills to pricey prescription drugs and skyrocketing insurance premiums, Americans struggled to afford healthcare this year—and CEOs of healthcare companies continued to amass stunning wealth. An analysis published by Stat on Friday found that in fiscal year 2025, CEOs of 237 top health care companies made an average of $17 million, up from an average of $14.3 million in 2024, marking a 19 percent increase in their compensation.</p>
+          <span class="source"><a href="https://arstechnica.com/health/2026/12/report-healthcare-ceos-made-17m-on-average-last-year-a-19-increase/" target="_blank" rel="noopener">Ars Technica</a> &middot; <span class="pubdate">11 Dec, 22:44</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="As medical bills crush Americans, healthcare CEOs take home $4.3B: Report" data-url="https://arstechnica.com/health/2026/12/report-healthcare-ceos-made-17m-on-average-last-year-a-19-increase/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/c3qj51gwwv2eo?at_medium=RSS&amp;at_campaign=rss" data-title="Jensen Huang was unsure if he had security clearance. How is that possible?" data-summary="Nvidia&#x27;s Jensen Huang this week admitted and apologised for his &quot;poor judgement about security&quot; during his latest round of questioning before US lawmakers. Huang&#x27;s extramarital affair with a tech executive, now suspected of working as a spy, has not only thrown his company, Nvidia, into turmoil, it has potentially given China access to computer technology that the US considers crucial to national security. The billionaire left his cell phone and computer in the presence of his mistress." data-source="BBC News" data-published="2026-12-11T21:49:15+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/c3qj51gwwv2eo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Jensen Huang was unsure if he had security clearance. How is that possible?</a>
+          <p class="summary">Nvidia&#x27;s Jensen Huang this week admitted and apologised for his &quot;poor judgement about security&quot; during his latest round of questioning before US lawmakers. Huang&#x27;s extramarital affair with a tech executive, now suspected of working as a spy, has not only thrown his company, Nvidia, into turmoil, it has potentially given China access to computer technology that the US considers crucial to national security. The billionaire left his cell phone and computer in the presence of his mistress.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/c3qj51gwwv2eo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">11 Dec, 21:49</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Jensen Huang was unsure if he had security clearance. How is that possible?" data-url="https://www.bbc.co.uk/news/articles/c3qj51gwwv2eo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theverge.com/tech/676075/switch-2-microsd-express-cards-where-to-buy" data-title="The best microSD Express card for the Switch 2 is the cheapest one you can find" data-summary="Unlike the original Nintendo Switch, the Switch 2 uses microSD Express cards to store and play games. While physically identical to microSD cards (aside from a small, somewhat easy-to-miss “EX” emblem etched onto the front of the card, as highlighted in the image above), microSD Express cards are significantly faster. They advertise a 4.4x increase […]" data-source="The Verge" data-published="2026-12-11T21:30:00+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://www.theverge.com/tech/676075/switch-2-microsd-express-cards-where-to-buy" target="_blank" rel="noopener">The best microSD Express card for the Switch 2 is the cheapest one you can find</a>
+          <p class="summary">Unlike the original Nintendo Switch, the Switch 2 uses microSD Express cards to store and play games. While physically identical to microSD cards (aside from a small, somewhat easy-to-miss “EX” emblem etched onto the front of the card, as highlighted in the image above), microSD Express cards are significantly faster. They advertise a 4.4x increase […]</p>
+          <span class="source"><a href="https://www.theverge.com/tech/676075/switch-2-microsd-express-cards-where-to-buy" target="_blank" rel="noopener">The Verge</a> &middot; <span class="pubdate">11 Dec, 21:30</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="The best microSD Express card for the Switch 2 is the cheapest one you can find" data-url="https://www.theverge.com/tech/676075/switch-2-microsd-express-cards-where-to-buy">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="ai">
+        <h2>AI</h2>
+        <article class="story" data-id="https://techcrunch.com/2026/12/11/zoox-co-founders-newest-project-is-a-shape-shifting-delivery-robot/" data-title="Zoox co-founder’s newest project is a shape-shifting delivery robot" data-summary="At a swanky venue on the top floor of San Francisco’s Ferry Building on Thursday, a small crowd of well-dressed onlookers erupted in applause after a robot delivered a salad to a woman’s table. The salad delivery — and no, it was not a lobster salad — was meant to be more than a party trick. It was the public showcase of Roobot, the newest creation from Hyprlabs, the startup founded by former Zoox CEO and co-founder Tim Kentley-Klay." data-source="TechCrunch" data-published="2026-12-12T00:11:21+00:00" data-section="AI" data-paywalled="false">
+          <a class="headline" href="https://techcrunch.com/2026/12/11/zoox-co-founders-newest-project-is-a-shape-shifting-delivery-robot/" target="_blank" rel="noopener">Zoox co-founder’s newest project is a shape-shifting delivery robot</a>
+          <p class="summary">At a swanky venue on the top floor of San Francisco’s Ferry Building on Thursday, a small crowd of well-dressed onlookers erupted in applause after a robot delivered a salad to a woman’s table. The salad delivery — and no, it was not a lobster salad — was meant to be more than a party trick. It was the public showcase of Roobot, the newest creation from Hyprlabs, the startup founded by former Zoox CEO and co-founder Tim Kentley-Klay.</p>
+          <span class="source"><a href="https://techcrunch.com/2026/12/11/zoox-co-founders-newest-project-is-a-shape-shifting-delivery-robot/" target="_blank" rel="noopener">TechCrunch</a> &middot; <span class="pubdate">12 Dec, 00:11</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Zoox co-founder’s newest project is a shape-shifting delivery robot" data-url="https://techcrunch.com/2026/12/11/zoox-co-founders-newest-project-is-a-shape-shifting-delivery-robot/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.zdnet.com/business/open-source-facebook-alternative-98k-users-3-days/" data-title="This open-source Facebook alternative signed up 98K users in just 3 days – here’s why" data-summary="Theta , a Danish nonprofit open-source social network, signed up 98,000 accounts in the three days after its beta went live . Its goal had been to reach 50,000 by the end of 2028. Not bad, eh! I doubt Meta is worried. Facebook has about 4.7 million Danish users, so Theta’s sign-ups are roughly 2% of that. Still, it’s hard to ignore such explosive growth in a just-launched social media platform. Theta isn’t trying to be a better Facebook." data-source="ZDNet" data-published="2026-12-11T22:35:08+00:00" data-section="AI" data-paywalled="false">
+          <a class="headline" href="https://www.zdnet.com/business/open-source-facebook-alternative-98k-users-3-days/" target="_blank" rel="noopener">This open-source Facebook alternative signed up 98K users in just 3 days – here’s why</a>
+          <p class="summary">Theta , a Danish nonprofit open-source social network, signed up 98,000 accounts in the three days after its beta went live . Its goal had been to reach 50,000 by the end of 2028. Not bad, eh! I doubt Meta is worried. Facebook has about 4.7 million Danish users, so Theta’s sign-ups are roughly 2% of that. Still, it’s hard to ignore such explosive growth in a just-launched social media platform. Theta isn’t trying to be a better Facebook.</p>
+          <span class="source"><a href="https://www.zdnet.com/business/open-source-facebook-alternative-98k-users-3-days/" target="_blank" rel="noopener">ZDNet</a> &middot; <span class="pubdate">11 Dec, 22:35</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="This open-source Facebook alternative signed up 98K users in just 3 days – here’s why" data-url="https://www.zdnet.com/business/open-source-facebook-alternative-98k-users-3-days/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra" data-title="OpenAI says GPT-6.3 Astra now natively understands video and audio" data-summary="OpenAI’s latest flagship AI model processes audio and video together instead of as still images and text transcripts to have more information about what is happening. OpenAI is rolling out GPT-6.3 Astra , its new, more efficient flagship AI model that the company says can perceive audio and video natively for the first time. Now, instead of using tools that broke motion and sound into still images and text transcripts first, GPT-6.3 Astra can process this information directly." data-source="The Verge" data-published="2026-12-11T19:00:00+00:00" data-section="AI" data-paywalled="false">
+          <a class="headline" href="https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra" target="_blank" rel="noopener">OpenAI says GPT-6.3 Astra now natively understands video and audio</a>
+          <p class="summary">OpenAI’s latest flagship AI model processes audio and video together instead of as still images and text transcripts to have more information about what is happening. OpenAI is rolling out GPT-6.3 Astra , its new, more efficient flagship AI model that the company says can perceive audio and video natively for the first time. Now, instead of using tools that broke motion and sound into still images and text transcripts first, GPT-6.3 Astra can process this information directly.</p>
+          <span class="source"><a href="https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra" target="_blank" rel="noopener">The Verge</a> &middot; <span class="pubdate">11 Dec, 19:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="OpenAI says GPT-6.3 Astra now natively understands video and audio" data-url="https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.technologyreview.com/2026/12/11/1152208/why-dim-software-factories-are-the-way-forward/" data-title="Why dim software factories are the way forward" data-summary="In the 1980s, most automobiles were not built as well as they are today. Often, the parts didn’t quite fit together, and they came off the assembly line still needing work. Manufacturers were building for volume, with a fix-at-the-end mindset. Then, in 1992, Lexus (Toyota’s luxury brand) ran a commercial showing a ball bearing rolling across the seams of a car body without catching. The ad heralded a shift: Toyota wasn’t simply building in a better inspection at the end of the line." data-source="MIT Technology Review" data-published="2026-12-11T18:23:07+00:00" data-section="AI" data-paywalled="true">
+          <a class="headline" href="https://www.technologyreview.com/2026/12/11/1152208/why-dim-software-factories-are-the-way-forward/" target="_blank" rel="noopener">Why dim software factories are the way forward</a>
+          <p class="summary">In the 1980s, most automobiles were not built as well as they are today. Often, the parts didn’t quite fit together, and they came off the assembly line still needing work. Manufacturers were building for volume, with a fix-at-the-end mindset. Then, in 1992, Lexus (Toyota’s luxury brand) ran a commercial showing a ball bearing rolling across the seams of a car body without catching. The ad heralded a shift: Toyota wasn’t simply building in a better inspection at the end of the line.</p>
+          <span class="source"><a href="https://www.technologyreview.com/2026/12/11/1152208/why-dim-software-factories-are-the-way-forward/" target="_blank" rel="noopener">MIT Technology Review</a> &middot; <span class="pubdate">11 Dec, 18:23</span></span>
+          <span class="paywall">🔒 May require a subscription</span>
+          <button type="button" class="share-btn" hidden data-title="Why dim software factories are the way forward" data-url="https://www.technologyreview.com/2026/12/11/1152208/why-dim-software-factories-are-the-way-forward/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="politics_uk">
+        <h2>Politics — UK</h2>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/cq2e8l7mvkelo?at_medium=RSS&amp;at_campaign=rss" data-title="MP Sultana quits Your Party she founded with Corbyn" data-summary="Zarah Sultana has quit Your Party, the left-wing political party she co-founded with Jeremy Corbyn. The Coventry South MP resigned from the Labour Party last year to set up the party which aimed to offer voters a &quot;genuinely new kind of politics&quot;. However, within months of launching there were internal arguments over a range of issues including money, leadership and its name." data-source="BBC News" data-published="2026-12-11T23:31:35+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/cq2e8l7mvkelo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">MP Sultana quits Your Party she founded with Corbyn</a>
+          <p class="summary">Zarah Sultana has quit Your Party, the left-wing political party she co-founded with Jeremy Corbyn. The Coventry South MP resigned from the Labour Party last year to set up the party which aimed to offer voters a &quot;genuinely new kind of politics&quot;. However, within months of launching there were internal arguments over a range of issues including money, leadership and its name.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/cq2e8l7mvkelo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">11 Dec, 23:31</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="MP Sultana quits Your Party she founded with Corbyn" data-url="https://www.bbc.co.uk/news/articles/cq2e8l7mvkelo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theguardian.com/politics/live/2026/dec/11/no-10-publishes-man-city-dossier-outlining-burnhams-meetings-with-club-latest-updates" data-title="No 10 publishes Man City dossier outlining Burnham’s meetings with club – as it happened" data-summary="No 10 has published a dossier of Andy Burnham’s meetings with Manchester City football club when he was mayor of Greater Manchester The report, which contains details of 54 events, was published on Friday afternoon, after a week of anticipation, The publication comes as Burnham faces questions about his links to the club as mayor, particularly whether he accepted undeclared hospitality tickets to matches in 2018 and 2021." data-source="The Guardian" data-published="2026-12-11T20:54:06+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/politics/live/2026/dec/11/no-10-publishes-man-city-dossier-outlining-burnhams-meetings-with-club-latest-updates" target="_blank" rel="noopener">No 10 publishes Man City dossier outlining Burnham’s meetings with club – as it happened</a>
+          <p class="summary">No 10 has published a dossier of Andy Burnham’s meetings with Manchester City football club when he was mayor of Greater Manchester The report, which contains details of 54 events, was published on Friday afternoon, after a week of anticipation, The publication comes as Burnham faces questions about his links to the club as mayor, particularly whether he accepted undeclared hospitality tickets to matches in 2018 and 2021.</p>
+          <span class="source"><a href="https://www.theguardian.com/politics/live/2026/dec/11/no-10-publishes-man-city-dossier-outlining-burnhams-meetings-with-club-latest-updates" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">11 Dec, 20:54</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="No 10 publishes Man City dossier outlining Burnham’s meetings with club – as it happened" data-url="https://www.theguardian.com/politics/live/2026/dec/11/no-10-publishes-man-city-dossier-outlining-burnhams-meetings-with-club-latest-updates">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/c6y0x4zdyx2po?at_medium=RSS&amp;at_campaign=rss" data-title="Driving tests facing disruption from strike action next week" data-summary="Learner drivers could have their practical tests cancelled next week as some examiners prepare to take strike action in England, Scotland and Wales. Members of the Public and Commercial Services (PCS) union plan to walk out on Thursday 17 December, the Driver and Vehicle Standards Agency (DVSA) has said. The action could affect a range of driving tests, including car, motorcycle, vocational and specialist vehicle tests, although theory tests will go ahead as normal." data-source="BBC News" data-published="2026-12-11T22:00:53+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/c6y0x4zdyx2po?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Driving tests facing disruption from strike action next week</a>
+          <p class="summary">Learner drivers could have their practical tests cancelled next week as some examiners prepare to take strike action in England, Scotland and Wales. Members of the Public and Commercial Services (PCS) union plan to walk out on Thursday 17 December, the Driver and Vehicle Standards Agency (DVSA) has said. The action could affect a range of driving tests, including car, motorcycle, vocational and specialist vehicle tests, although theory tests will go ahead as normal.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/c6y0x4zdyx2po?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">11 Dec, 22:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Driving tests facing disruption from strike action next week" data-url="https://www.bbc.co.uk/news/articles/c6y0x4zdyx2po?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theguardian.com/politics/2026/dec/11/burnham-promises-tangible-benefits-for-struggling-families-10-year-plan" data-title="Burnham promises ‘profound’ change for struggling families in 10-year plan" data-summary="Exclusive: Prime minister vows people will feel ‘tangible’ economic benefits of plan before next general electionBurnham’s full interview will be published on the Guardian website on Saturday morningAndy Burnham has promised to provide more cost of living support so that struggling families will start to feel the “tangible benefits” of his 10-year plan before the next general election.With the prime minister’s long-awaited plan to be published next week, he vowed to make an “appreciable difference” to people’s lives in the short term, despite facing some scepticism over how much he can realistically do so.All options for funding the BBC remained on the table, including subscription models, with the government on the verge of revealing its plans for the corporation.The government had to be “more on the front foot” on children’s use of artificial intelligence, taking an “age aware” approach in the way it did with the social media ban for under-16s.He would set out the formal process of how the UK would pursue closer ties with the EU next week, with discussions understood to be continuing over how much detail he would actually announce on the options.He was “very worried” about the lurch towards rightwing populism in Europe, saying the government would not seek a relationship with Germany’s Alternative für Deutschland (AfD) party as Nigel Farage had suggested, because Britons found their policies “unacceptable”.He was more “pragmatic” than “ideological” on the environment and believed the UK should “use the resources we’ve got”, in remarks that will alarm climate-minded Labour MPs before the long-awaited decision on the Rosebank oilfield." data-source="The Guardian" data-published="2026-12-11T20:00:20+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/politics/2026/dec/11/burnham-promises-tangible-benefits-for-struggling-families-10-year-plan" target="_blank" rel="noopener">Burnham promises ‘profound’ change for struggling families in 10-year plan</a>
+          <p class="summary">Exclusive: Prime minister vows people will feel ‘tangible’ economic benefits of plan before next general electionBurnham’s full interview will be published on the Guardian website on Saturday morningAndy Burnham has promised to provide more cost of living support so that struggling families will start to feel the “tangible benefits” of his 10-year plan before the next general election.With the prime minister’s long-awaited plan to be published next week, he vowed to make an “appreciable difference” to people’s lives in the short term, despite facing some scepticism over how much he can realistically do so.All options for funding the BBC remained on the table, including subscription models, with the government on the verge of revealing its plans for the corporation.The government had to be “more on the front foot” on children’s use of artificial intelligence, taking an “age aware” approach in the way it did with the social media ban for under-16s.He would set out the formal process of how the UK would pursue closer ties with the EU next week, with discussions understood to be continuing over how much detail he would actually announce on the options.He was “very worried” about the lurch towards rightwing populism in Europe, saying the government would not seek a relationship with Germany’s Alternative für Deutschland (AfD) party as Nigel Farage had suggested, because Britons found their policies “unacceptable”.He was more “pragmatic” than “ideological” on the environment and believed the UK should “use the resources we’ve got”, in remarks that will alarm climate-minded Labour MPs before the long-awaited decision on the Rosebank oilfield.</p>
+          <span class="source"><a href="https://www.theguardian.com/politics/2026/dec/11/burnham-promises-tangible-benefits-for-struggling-families-10-year-plan" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">11 Dec, 20:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Burnham promises ‘profound’ change for struggling families in 10-year plan" data-url="https://www.theguardian.com/politics/2026/dec/11/burnham-promises-tangible-benefits-for-struggling-families-10-year-plan">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="politics_global">
+        <h2>Politics — Global</h2>
+        <article class="story" data-id="https://www.theguardian.com/us-news/live/2026/dec/11/senate-shutdown-bill-funding-donald-trump-latest-news-updates" data-title="Senate advances short-term funding bill to avert shutdown; Trump and Putin discuss Ukraine ceasefire – US politics live" data-summary="Senate takes key step towards passing bill, with final vote expected later today; Trump says Russian president agreed to ‘holiday ceasefire’ in war with UkraineSign up for the Breaking News US emailA federal appeals court has blocked Donald Trump’s administration from punishing Democratic senator Mark Kelly over his remarks urging service members to refuse unlawful orders, finding the move probably violated constitutional free speech protections.The ⁠US court of ⁠appeals for ​the District of Columbia circuit upheld a lower court’s order that barred the US defense department from censuring and ⁠demoting the retired navy captain.Our laws are clear: You can refuse illegal orders." data-source="The Guardian" data-published="2026-12-12T00:11:44+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/us-news/live/2026/dec/11/senate-shutdown-bill-funding-donald-trump-latest-news-updates" target="_blank" rel="noopener">Senate advances short-term funding bill to avert shutdown; Trump and Putin discuss Ukraine ceasefire – US politics live</a>
+          <p class="summary">Senate takes key step towards passing bill, with final vote expected later today; Trump says Russian president agreed to ‘holiday ceasefire’ in war with UkraineSign up for the Breaking News US emailA federal appeals court has blocked Donald Trump’s administration from punishing Democratic senator Mark Kelly over his remarks urging service members to refuse unlawful orders, finding the move probably violated constitutional free speech protections.The ⁠US court of ⁠appeals for ​the District of Columbia circuit upheld a lower court’s order that barred the US defense department from censuring and ⁠demoting the retired navy captain.Our laws are clear: You can refuse illegal orders.</p>
+          <span class="source"><a href="https://www.theguardian.com/us-news/live/2026/dec/11/senate-shutdown-bill-funding-donald-trump-latest-news-updates" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">12 Dec, 00:11</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Senate advances short-term funding bill to avert shutdown; Trump and Putin discuss Ukraine ceasefire – US politics live" data-url="https://www.theguardian.com/us-news/live/2026/dec/11/senate-shutdown-bill-funding-donald-trump-latest-news-updates">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.aljazeera.com/news/liveblog/2026/12/12/iran-war-live-houthi-missiles-target-riyadh-as-yemen-fighting-escalates?traffic_source=rss" data-title="Iran war live: Houthi missiles target Riyadh as Yemen fighting escalates" data-summary="Houthi ballistic missiles are downed near Riyadh while fighting rises in Yemen and pressure tightens on besieged Taiz." data-source="Al Jazeera" data-published="2026-12-12T00:00:00+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.aljazeera.com/news/liveblog/2026/12/12/iran-war-live-houthi-missiles-target-riyadh-as-yemen-fighting-escalates?traffic_source=rss" target="_blank" rel="noopener">Iran war live: Houthi missiles target Riyadh as Yemen fighting escalates</a>
+          <p class="summary">Houthi ballistic missiles are downed near Riyadh while fighting rises in Yemen and pressure tightens on besieged Taiz.</p>
+          <span class="source"><a href="https://www.aljazeera.com/news/liveblog/2026/12/12/iran-war-live-houthi-missiles-target-riyadh-as-yemen-fighting-escalates?traffic_source=rss" target="_blank" rel="noopener">Al Jazeera</a> &middot; <span class="pubdate">12 Dec, 00:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Iran war live: Houthi missiles target Riyadh as Yemen fighting escalates" data-url="https://www.aljazeera.com/news/liveblog/2026/12/12/iran-war-live-houthi-missiles-target-riyadh-as-yemen-fighting-escalates?traffic_source=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/cm782y0v445do?at_medium=RSS&amp;at_campaign=rss" data-title="Zelensky condemns &#x27;insane&#x27; Russian strike on bus as attacks kill 29 in Ukraine" data-summary="Twenty-nine people were killed in Russian attacks across Ukraine on Friday, officials said, including strikes on two buses and a car bomb in Kyiv that killed three senior military officers. One attack on a passenger bus in the southern city of Zaporizhzhia left 20 people dead and 11 injured, a local official said. President Zelensky called it &quot;absolutely insane, savage&quot;. Earlier on Wednesday, five people were killed when a minibus was hit in the same city." data-source="BBC News" data-published="2026-12-11T22:21:56+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/cm782y0v445do?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Zelensky condemns &#x27;insane&#x27; Russian strike on bus as attacks kill 29 in Ukraine</a>
+          <p class="summary">Twenty-nine people were killed in Russian attacks across Ukraine on Friday, officials said, including strikes on two buses and a car bomb in Kyiv that killed three senior military officers. One attack on a passenger bus in the southern city of Zaporizhzhia left 20 people dead and 11 injured, a local official said. President Zelensky called it &quot;absolutely insane, savage&quot;. Earlier on Wednesday, five people were killed when a minibus was hit in the same city.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/cm782y0v445do?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">11 Dec, 22:21</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Zelensky condemns &#x27;insane&#x27; Russian strike on bus as attacks kill 29 in Ukraine" data-url="https://www.bbc.co.uk/news/articles/cm782y0v445do?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theguardian.com/politics/2026/dec/12/the-key-questions-about-andy-burnhams-meetings-with-manchester-city-officials" data-title="The key questions about Andy Burnham’s meetings with Manchester City officials" data-summary="The prime minister had more than 5o encounters, including with the club’s chair, and public interest is mounting about what was discussedAndy Burnham has released a long-awaited list of his meetings and engagements with officials at Manchester City from his time as mayor of the region.The disclosure, published on Friday night on the UK prime minister’s personal website, includes 54 engagements between 2017 and 2025. Continue reading..." data-source="The Guardian" data-published="2026-12-12T00:01:12+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/politics/2026/dec/12/the-key-questions-about-andy-burnhams-meetings-with-manchester-city-officials" target="_blank" rel="noopener">The key questions about Andy Burnham’s meetings with Manchester City officials</a>
+          <p class="summary">The prime minister had more than 5o encounters, including with the club’s chair, and public interest is mounting about what was discussedAndy Burnham has released a long-awaited list of his meetings and engagements with officials at Manchester City from his time as mayor of the region.The disclosure, published on Friday night on the UK prime minister’s personal website, includes 54 engagements between 2017 and 2025. Continue reading...</p>
+          <span class="source"><a href="https://www.theguardian.com/politics/2026/dec/12/the-key-questions-about-andy-burnhams-meetings-with-manchester-city-officials" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">12 Dec, 00:01</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="The key questions about Andy Burnham’s meetings with Manchester City officials" data-url="https://www.theguardian.com/politics/2026/dec/12/the-key-questions-about-andy-burnhams-meetings-with-manchester-city-officials">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="health">
+        <h2>Health &amp; Fitness</h2>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/c8zx9qzlpwk9o?at_medium=RSS&amp;at_campaign=rss" data-title="Outdated &#x27;no water&#x27; advice for surgery patients scrapped by NHS" data-summary="The NHS is scrapping the automatic &quot;no water before surgery&quot; rule for millions of patients in England. It used to be extra cautious because of the possibility of stomach contents entering the lungs while patients were under anaesthesia, but evidence shows small sips of water are safe. Most patients will now be allowed to sip water right up to going under the knife, rather than stopping all fluid intake two hours before surgery, as was previously recommended." data-source="BBC News" data-published="2026-12-12T00:11:39+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/c8zx9qzlpwk9o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Outdated &#x27;no water&#x27; advice for surgery patients scrapped by NHS</a>
+          <p class="summary">The NHS is scrapping the automatic &quot;no water before surgery&quot; rule for millions of patients in England. It used to be extra cautious because of the possibility of stomach contents entering the lungs while patients were under anaesthesia, but evidence shows small sips of water are safe. Most patients will now be allowed to sip water right up to going under the knife, rather than stopping all fluid intake two hours before surgery, as was previously recommended.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/c8zx9qzlpwk9o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">12 Dec, 00:11</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Outdated &#x27;no water&#x27; advice for surgery patients scrapped by NHS" data-url="https://www.bbc.co.uk/news/articles/c8zx9qzlpwk9o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.statnews.com/2026/12/11/cdc-measles-death-count-now-matches-states/?utm_campaign=rss" data-title="CDC measles death tally now matches what’s been reported by states" data-summary="The CDC on Friday recognized all the measles-associated deaths reported by state health departments, abandoning a controversial policy that experts said undercounted the toll." data-source="STAT News" data-published="2026-12-11T19:36:43+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.statnews.com/2026/12/11/cdc-measles-death-count-now-matches-states/?utm_campaign=rss" target="_blank" rel="noopener">CDC measles death tally now matches what’s been reported by states</a>
+          <p class="summary">The CDC on Friday recognized all the measles-associated deaths reported by state health departments, abandoning a controversial policy that experts said undercounted the toll.</p>
+          <span class="source"><a href="https://www.statnews.com/2026/12/11/cdc-measles-death-count-now-matches-states/?utm_campaign=rss" target="_blank" rel="noopener">STAT News</a> &middot; <span class="pubdate">11 Dec, 19:36</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="CDC measles death tally now matches what’s been reported by states" data-url="https://www.statnews.com/2026/12/11/cdc-measles-death-count-now-matches-states/?utm_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.sciencedaily.com/releases/2026/12/261209235648.htm" data-title="Cannabis may be ruining your sleep without you even realizing it" data-summary="Millions of Americans rely on cannabis products to help them sleep, but the results of a new Northwestern Medicine study suggest that marijuana may not deliver the restful nights many users expect. Researchers discovered that both recent cannabis use and greater lifetime exposure were linked to poorer sleep quality. Perhaps more surprising was that people who used cannabis generally did not realize they were sleeping worse." data-source="ScienceDaily" data-published="2026-12-11T13:44:59+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.sciencedaily.com/releases/2026/12/261209235648.htm" target="_blank" rel="noopener">Cannabis may be ruining your sleep without you even realizing it</a>
+          <p class="summary">Millions of Americans rely on cannabis products to help them sleep, but the results of a new Northwestern Medicine study suggest that marijuana may not deliver the restful nights many users expect. Researchers discovered that both recent cannabis use and greater lifetime exposure were linked to poorer sleep quality. Perhaps more surprising was that people who used cannabis generally did not realize they were sleeping worse.</p>
+          <span class="source"><a href="https://www.sciencedaily.com/releases/2026/12/261209235648.htm" target="_blank" rel="noopener">ScienceDaily</a> &middot; <span class="pubdate">11 Dec, 13:44</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Cannabis may be ruining your sleep without you even realizing it" data-url="https://www.sciencedaily.com/releases/2026/12/261209235648.htm">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/c6m2ljdnyde8o?at_medium=RSS&amp;at_campaign=rss" data-title="I watched my son suffocate in a hospital bed as a tumour blocked his airway - the NHS needs to change" data-summary="A father whose son suffocated in a hospital bed when a cancerous tumour blocked his airway is calling for change so no other family has to suffer. Michael Caldwell, 26, was diagnosed with a tumour at the top of his chest but there were delays in organising treatment and in analysing a scan which showed it was pushing against his airway. When he was taken to the emergency department at Ysbyty Glan Clwyd near Rhyl, staff did not act with enough urgency, an NHS review found." data-source="BBC News" data-published="2026-12-11T23:00:08+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/c6m2ljdnyde8o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">I watched my son suffocate in a hospital bed as a tumour blocked his airway - the NHS needs to change</a>
+          <p class="summary">A father whose son suffocated in a hospital bed when a cancerous tumour blocked his airway is calling for change so no other family has to suffer. Michael Caldwell, 26, was diagnosed with a tumour at the top of his chest but there were delays in organising treatment and in analysing a scan which showed it was pushing against his airway. When he was taken to the emergency department at Ysbyty Glan Clwyd near Rhyl, staff did not act with enough urgency, an NHS review found.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/c6m2ljdnyde8o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">11 Dec, 23:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="I watched my son suffocate in a hospital bed as a tumour blocked his airway - the NHS needs to change" data-url="https://www.bbc.co.uk/news/articles/c6m2ljdnyde8o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="bcci">
+        <h2>BCCI</h2>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMiqAFBVV95cUxQeEMzaThYSFZaTFRoZ21DSkJzSmFhbEhwa0FtTjZBbU1SYkJoZFJ1VzZsakhiQURVMGZpdG9MOUdYN1ZDcThwTmlVZGpraUZSYzZxMEV1R1VVT1pYdWRxRWVFV044VlhPLUpIdTNDZnlhUXlYQmhKRExwR05ocUp4c2Vfd1NmN09wdGRzRVA5REVxT0NqLTJuNWJOZWszaTFmdVJkWkFzdUM?oc=5" data-title="Vijay Merchant Trophy Matches - BCCI" data-summary="Vijay Merchant Trophy Matches BCCI" data-source="BCCI" data-published="2026-12-11T16:13:31+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMiqAFBVV95cUxQeEMzaThYSFZaTFRoZ21DSkJzSmFhbEhwa0FtTjZBbU1SYkJoZFJ1VzZsakhiQURVMGZpdG9MOUdYN1ZDcThwTmlVZGpraUZSYzZxMEV1R1VVT1pYdWRxRWVFV044VlhPLUpIdTNDZnlhUXlYQmhKRExwR05ocUp4c2Vfd1NmN09wdGRzRVA5REVxT0NqLTJuNWJOZWszaTFmdVJkWkFzdUM?oc=5" target="_blank" rel="noopener">Vijay Merchant Trophy Matches - BCCI</a>
+          <p class="summary">Vijay Merchant Trophy Matches BCCI</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMiqAFBVV95cUxQeEMzaThYSFZaTFRoZ21DSkJzSmFhbEhwa0FtTjZBbU1SYkJoZFJ1VzZsakhiQURVMGZpdG9MOUdYN1ZDcThwTmlVZGpraUZSYzZxMEV1R1VVT1pYdWRxRWVFV044VlhPLUpIdTNDZnlhUXlYQmhKRExwR05ocUp4c2Vfd1NmN09wdGRzRVA5REVxT0NqLTJuNWJOZWszaTFmdVJkWkFzdUM?oc=5" target="_blank" rel="noopener">BCCI</a> &middot; <span class="pubdate">11 Dec, 16:13</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Vijay Merchant Trophy Matches - BCCI" data-url="https://news.google.com/rss/articles/CBMiqAFBVV95cUxQeEMzaThYSFZaTFRoZ21DSkJzSmFhbEhwa0FtTjZBbU1SYkJoZFJ1VzZsakhiQURVMGZpdG9MOUdYN1ZDcThwTmlVZGpraUZSYzZxMEV1R1VVT1pYdWRxRWVFV044VlhPLUpIdTNDZnlhUXlYQmhKRExwR05ocUp4c2Vfd1NmN09wdGRzRVA5REVxT0NqLTJuNWJOZWszaTFmdVJkWkFzdUM?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMi3AFBVV95cUxNM0ZZYXU3Q1RYWFVMTEpYMVN4dWl2c2h3RmdLeG1rdEw2ODV0cDQ3eXo1c0tDM1prX0JwdWgwSEVSQ0JpVmZrV2xCamlTVW5HTjF6Z0Qza1Fsb2NjRGFtMU9ESzJkTFZ1dE13V1FoTnMxTXljUk4zdnZJeTIwYmJMM0pxamtwX1VnelBvdzRBSXJwWHlSRjJaeVFDM0lLQlo5SWhmdmd0UkJFUzBUb2E0WGJDdzNUZXFGdThpVTNJQVJPWXBqdEdvMHhyMk15VnVrT1VPZW5aSGxNX2wz0gHiAUFVX3lxTE42LXZlVWZBbHQtYXdKV0NQUzFSRER2WmVBUVI0Sl9fTlkzSnpJYWtlUUc2TmFTekRhOEx2bjNyc3A4dHZPb013OEhrUFVsVFlBbTE4cEQ5Vmx5U0ZZaDlvaUNqVURsNlBOVUl1dldpZEh6UDE5U255VnltYWFyYW9mVndDeS1CWnZ4aHFHTndIOGxBbnBNY3dxYThPazVjeDQzZnJmU0lIeU83YWQ1RVZLVk1JbDhuSmtPODlmTVloQU9UTlFFbTd1dHZpU2tFWVNRaWM0Y3ZXVi1ldUhvajl3OWc?oc=5" data-title="Exclusive: No BCCI warning to Gautam Gambhir, no apologies sought and none given - Moneycontrol.com" data-summary="Exclusive: No BCCI warning to Gautam Gambhir, no apologies sought and none given Moneycontrol.com" data-source="Moneycontrol.com" data-published="2026-12-11T12:47:20+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMi3AFBVV95cUxNM0ZZYXU3Q1RYWFVMTEpYMVN4dWl2c2h3RmdLeG1rdEw2ODV0cDQ3eXo1c0tDM1prX0JwdWgwSEVSQ0JpVmZrV2xCamlTVW5HTjF6Z0Qza1Fsb2NjRGFtMU9ESzJkTFZ1dE13V1FoTnMxTXljUk4zdnZJeTIwYmJMM0pxamtwX1VnelBvdzRBSXJwWHlSRjJaeVFDM0lLQlo5SWhmdmd0UkJFUzBUb2E0WGJDdzNUZXFGdThpVTNJQVJPWXBqdEdvMHhyMk15VnVrT1VPZW5aSGxNX2wz0gHiAUFVX3lxTE42LXZlVWZBbHQtYXdKV0NQUzFSRER2WmVBUVI0Sl9fTlkzSnpJYWtlUUc2TmFTekRhOEx2bjNyc3A4dHZPb013OEhrUFVsVFlBbTE4cEQ5Vmx5U0ZZaDlvaUNqVURsNlBOVUl1dldpZEh6UDE5U255VnltYWFyYW9mVndDeS1CWnZ4aHFHTndIOGxBbnBNY3dxYThPazVjeDQzZnJmU0lIeU83YWQ1RVZLVk1JbDhuSmtPODlmTVloQU9UTlFFbTd1dHZpU2tFWVNRaWM0Y3ZXVi1ldUhvajl3OWc?oc=5" target="_blank" rel="noopener">Exclusive: No BCCI warning to Gautam Gambhir, no apologies sought and none given - Moneycontrol.com</a>
+          <p class="summary">Exclusive: No BCCI warning to Gautam Gambhir, no apologies sought and none given Moneycontrol.com</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMi3AFBVV95cUxNM0ZZYXU3Q1RYWFVMTEpYMVN4dWl2c2h3RmdLeG1rdEw2ODV0cDQ3eXo1c0tDM1prX0JwdWgwSEVSQ0JpVmZrV2xCamlTVW5HTjF6Z0Qza1Fsb2NjRGFtMU9ESzJkTFZ1dE13V1FoTnMxTXljUk4zdnZJeTIwYmJMM0pxamtwX1VnelBvdzRBSXJwWHlSRjJaeVFDM0lLQlo5SWhmdmd0UkJFUzBUb2E0WGJDdzNUZXFGdThpVTNJQVJPWXBqdEdvMHhyMk15VnVrT1VPZW5aSGxNX2wz0gHiAUFVX3lxTE42LXZlVWZBbHQtYXdKV0NQUzFSRER2WmVBUVI0Sl9fTlkzSnpJYWtlUUc2TmFTekRhOEx2bjNyc3A4dHZPb013OEhrUFVsVFlBbTE4cEQ5Vmx5U0ZZaDlvaUNqVURsNlBOVUl1dldpZEh6UDE5U255VnltYWFyYW9mVndDeS1CWnZ4aHFHTndIOGxBbnBNY3dxYThPazVjeDQzZnJmU0lIeU83YWQ1RVZLVk1JbDhuSmtPODlmTVloQU9UTlFFbTd1dHZpU2tFWVNRaWM0Y3ZXVi1ldUhvajl3OWc?oc=5" target="_blank" rel="noopener">Moneycontrol.com</a> &middot; <span class="pubdate">11 Dec, 12:47</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Exclusive: No BCCI warning to Gautam Gambhir, no apologies sought and none given - Moneycontrol.com" data-url="https://news.google.com/rss/articles/CBMi3AFBVV95cUxNM0ZZYXU3Q1RYWFVMTEpYMVN4dWl2c2h3RmdLeG1rdEw2ODV0cDQ3eXo1c0tDM1prX0JwdWgwSEVSQ0JpVmZrV2xCamlTVW5HTjF6Z0Qza1Fsb2NjRGFtMU9ESzJkTFZ1dE13V1FoTnMxTXljUk4zdnZJeTIwYmJMM0pxamtwX1VnelBvdzRBSXJwWHlSRjJaeVFDM0lLQlo5SWhmdmd0UkJFUzBUb2E0WGJDdzNUZXFGdThpVTNJQVJPWXBqdEdvMHhyMk15VnVrT1VPZW5aSGxNX2wz0gHiAUFVX3lxTE42LXZlVWZBbHQtYXdKV0NQUzFSRER2WmVBUVI0Sl9fTlkzSnpJYWtlUUc2TmFTekRhOEx2bjNyc3A4dHZPb013OEhrUFVsVFlBbTE4cEQ5Vmx5U0ZZaDlvaUNqVURsNlBOVUl1dldpZEh6UDE5U255VnltYWFyYW9mVndDeS1CWnZ4aHFHTndIOGxBbnBNY3dxYThPazVjeDQzZnJmU0lIeU83YWQ1RVZLVk1JbDhuSmtPODlmTVloQU9UTlFFbTd1dHZpU2tFWVNRaWM0Y3ZXVi1ldUhvajl3OWc?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMixAFBVV95cUxNOXEyd1NVUUhNUk5NR3JqS0Z5bFFZX1llTzZOdFo5b1VjVzlkcGVTVGRoeEI0ZC00MXc3UFhRWWFRbDh6cXBGRHdORGdZSnFSTHM3emFTNXpQZEhOUkhycHlsX2d4TUVYNWFabjdaT3J4dWZKZVB1Z2dPcy1XLWVoaldRUDd1VlVqRFdwM3Y3U3dmbU5JXzRDSzM5QW1tSGNOcElzWDFnOUNmREhoT0ZMUFdyNFhKMDlUNWY4ak5sb0FlWV9h?oc=5" data-title="BCCI Warns Gautam Gambhir Over Controversial Remarks About Former Cricketers: Report - NDTV Profit" data-summary="BCCI Warns Gautam Gambhir Over Controversial Remarks About Former Cricketers: Report NDTV Profit" data-source="NDTV Profit" data-published="2026-12-11T11:39:31+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMixAFBVV95cUxNOXEyd1NVUUhNUk5NR3JqS0Z5bFFZX1llTzZOdFo5b1VjVzlkcGVTVGRoeEI0ZC00MXc3UFhRWWFRbDh6cXBGRHdORGdZSnFSTHM3emFTNXpQZEhOUkhycHlsX2d4TUVYNWFabjdaT3J4dWZKZVB1Z2dPcy1XLWVoaldRUDd1VlVqRFdwM3Y3U3dmbU5JXzRDSzM5QW1tSGNOcElzWDFnOUNmREhoT0ZMUFdyNFhKMDlUNWY4ak5sb0FlWV9h?oc=5" target="_blank" rel="noopener">BCCI Warns Gautam Gambhir Over Controversial Remarks About Former Cricketers: Report - NDTV Profit</a>
+          <p class="summary">BCCI Warns Gautam Gambhir Over Controversial Remarks About Former Cricketers: Report NDTV Profit</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMixAFBVV95cUxNOXEyd1NVUUhNUk5NR3JqS0Z5bFFZX1llTzZOdFo5b1VjVzlkcGVTVGRoeEI0ZC00MXc3UFhRWWFRbDh6cXBGRHdORGdZSnFSTHM3emFTNXpQZEhOUkhycHlsX2d4TUVYNWFabjdaT3J4dWZKZVB1Z2dPcy1XLWVoaldRUDd1VlVqRFdwM3Y3U3dmbU5JXzRDSzM5QW1tSGNOcElzWDFnOUNmREhoT0ZMUFdyNFhKMDlUNWY4ak5sb0FlWV9h?oc=5" target="_blank" rel="noopener">NDTV Profit</a> &middot; <span class="pubdate">11 Dec, 11:39</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="BCCI Warns Gautam Gambhir Over Controversial Remarks About Former Cricketers: Report - NDTV Profit" data-url="https://news.google.com/rss/articles/CBMixAFBVV95cUxNOXEyd1NVUUhNUk5NR3JqS0Z5bFFZX1llTzZOdFo5b1VjVzlkcGVTVGRoeEI0ZC00MXc3UFhRWWFRbDh6cXBGRHdORGdZSnFSTHM3emFTNXpQZEhOUkhycHlsX2d4TUVYNWFabjdaT3J4dWZKZVB1Z2dPcy1XLWVoaldRUDd1VlVqRFdwM3Y3U3dmbU5JXzRDSzM5QW1tSGNOcElzWDFnOUNmREhoT0ZMUFdyNFhKMDlUNWY4ak5sb0FlWV9h?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMi4wFBVV95cUxPREpnalliZUJNX0pCWFlQX3pnMGd4WjExTE81UUxSN19aaml2SnhaNWtQckU4T0ZYQVdTN2NtUHBhOUlmdDBlSUFJUnF5bGJUTmpGZ3dGR2w4REJleWozd1RuU2dFbjRYX05LMXBwS0E0UHBaZC1Sdzl4eWtGbmQtZklDQWxjWmwtNldWVlFrRXVRWEs4ZWJnMjJfTXNDdjVhSlk3bEhyTXhyc21DYXdzQTRZTFBUcXFGSC16ZXZId3BDMjhjTENzNVd5LVN1Q0lsaUdNV3NzckdqN2dkOEw2dGVoUQ?oc=5" data-title="BCCI warns Gautam Gambhir over controversial remarks, urges India coach to avoid further public exchanges - t2ONLINE" data-summary="BCCI warns Gautam Gambhir over controversial remarks, urges India coach to avoid further public exchanges t2ONLINE" data-source="t2ONLINE" data-published="2026-12-11T11:11:00+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMi4wFBVV95cUxPREpnalliZUJNX0pCWFlQX3pnMGd4WjExTE81UUxSN19aaml2SnhaNWtQckU4T0ZYQVdTN2NtUHBhOUlmdDBlSUFJUnF5bGJUTmpGZ3dGR2w4REJleWozd1RuU2dFbjRYX05LMXBwS0E0UHBaZC1Sdzl4eWtGbmQtZklDQWxjWmwtNldWVlFrRXVRWEs4ZWJnMjJfTXNDdjVhSlk3bEhyTXhyc21DYXdzQTRZTFBUcXFGSC16ZXZId3BDMjhjTENzNVd5LVN1Q0lsaUdNV3NzckdqN2dkOEw2dGVoUQ?oc=5" target="_blank" rel="noopener">BCCI warns Gautam Gambhir over controversial remarks, urges India coach to avoid further public exchanges - t2ONLINE</a>
+          <p class="summary">BCCI warns Gautam Gambhir over controversial remarks, urges India coach to avoid further public exchanges t2ONLINE</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMi4wFBVV95cUxPREpnalliZUJNX0pCWFlQX3pnMGd4WjExTE81UUxSN19aaml2SnhaNWtQckU4T0ZYQVdTN2NtUHBhOUlmdDBlSUFJUnF5bGJUTmpGZ3dGR2w4REJleWozd1RuU2dFbjRYX05LMXBwS0E0UHBaZC1Sdzl4eWtGbmQtZklDQWxjWmwtNldWVlFrRXVRWEs4ZWJnMjJfTXNDdjVhSlk3bEhyTXhyc21DYXdzQTRZTFBUcXFGSC16ZXZId3BDMjhjTENzNVd5LVN1Q0lsaUdNV3NzckdqN2dkOEw2dGVoUQ?oc=5" target="_blank" rel="noopener">t2ONLINE</a> &middot; <span class="pubdate">11 Dec, 11:11</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="BCCI warns Gautam Gambhir over controversial remarks, urges India coach to avoid further public exchanges - t2ONLINE" data-url="https://news.google.com/rss/articles/CBMi4wFBVV95cUxPREpnalliZUJNX0pCWFlQX3pnMGd4WjExTE81UUxSN19aaml2SnhaNWtQckU4T0ZYQVdTN2NtUHBhOUlmdDBlSUFJUnF5bGJUTmpGZ3dGR2w4REJleWozd1RuU2dFbjRYX05LMXBwS0E0UHBaZC1Sdzl4eWtGbmQtZklDQWxjWmwtNldWVlFrRXVRWEs4ZWJnMjJfTXNDdjVhSlk3bEhyTXhyc21DYXdzQTRZTFBUcXFGSC16ZXZId3BDMjhjTENzNVd5LVN1Q0lsaUdNV3NzckdqN2dkOEw2dGVoUQ?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="rajasthan_royals">
+        <h2>Rajasthan Royals</h2>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMic0FVX3lxTE9NbWJ3THNqS1RGT0N4TExJRWgtSVN3T3I2Vkt1cTEwWC1Wd0lLQjZ2dXlQNHpHTUlmaTNHcXNZQjlYZ01SRWMwb1lRU282VU5obTgyNXc3cExiVXJFVDMyNTF2bWtENjFHRUg0UXRROXBwS2M?oc=5" data-title="Rajasthan Royals Squad - Auction Tracker IPL 2027 - Cricbuzz" data-summary="Rajasthan Royals Squad - Auction Tracker IPL 2027 Cricbuzz" data-source="Cricbuzz" data-published="2026-12-11T14:51:22+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMic0FVX3lxTE9NbWJ3THNqS1RGT0N4TExJRWgtSVN3T3I2Vkt1cTEwWC1Wd0lLQjZ2dXlQNHpHTUlmaTNHcXNZQjlYZ01SRWMwb1lRU282VU5obTgyNXc3cExiVXJFVDMyNTF2bWtENjFHRUg0UXRROXBwS2M?oc=5" target="_blank" rel="noopener">Rajasthan Royals Squad - Auction Tracker IPL 2027 - Cricbuzz</a>
+          <p class="summary">Rajasthan Royals Squad - Auction Tracker IPL 2027 Cricbuzz</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMic0FVX3lxTE9NbWJ3THNqS1RGT0N4TExJRWgtSVN3T3I2Vkt1cTEwWC1Wd0lLQjZ2dXlQNHpHTUlmaTNHcXNZQjlYZ01SRWMwb1lRU282VU5obTgyNXc3cExiVXJFVDMyNTF2bWtENjFHRUg0UXRROXBwS2M?oc=5" target="_blank" rel="noopener">Cricbuzz</a> &middot; <span class="pubdate">11 Dec, 14:51</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Rajasthan Royals Squad - Auction Tracker IPL 2027 - Cricbuzz" data-url="https://news.google.com/rss/articles/CBMic0FVX3lxTE9NbWJ3THNqS1RGT0N4TExJRWgtSVN3T3I2Vkt1cTEwWC1Wd0lLQjZ2dXlQNHpHTUlmaTNHcXNZQjlYZ01SRWMwb1lRU282VU5obTgyNXc3cExiVXJFVDMyNTF2bWtENjFHRUg0UXRROXBwS2M?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMiowFBVV95cUxQU3g1UFRfS0pVUUNXdGptWEotalA5NW11RHR1LXBmMkZuc29xc01NTDZ5dGZwT3NOSjhpUTdGS0ljRnk5enhUSGZzbTNDQ1N5emxPSFg2bmpvVHdzYnhQUFVCcjlrNmFzNjZZa0xxdkwtMWxwX0ZsRGZiM2MwcEk4VjZQNHZfYVB5dXY2RDEzYlVxbWFoLXEzaDVfdWh6c21pVUVv?oc=5" data-title="Mohammed Shami to captain Bengal in Vijay Hazare Trophy 2026-27 - Rajasthan Royals" data-summary="Mohammed Shami to captain Bengal in Vijay Hazare Trophy 2026-27 Rajasthan Royals" data-source="Rajasthan Royals" data-published="2026-12-11T09:40:10+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMiowFBVV95cUxQU3g1UFRfS0pVUUNXdGptWEotalA5NW11RHR1LXBmMkZuc29xc01NTDZ5dGZwT3NOSjhpUTdGS0ljRnk5enhUSGZzbTNDQ1N5emxPSFg2bmpvVHdzYnhQUFVCcjlrNmFzNjZZa0xxdkwtMWxwX0ZsRGZiM2MwcEk4VjZQNHZfYVB5dXY2RDEzYlVxbWFoLXEzaDVfdWh6c21pVUVv?oc=5" target="_blank" rel="noopener">Mohammed Shami to captain Bengal in Vijay Hazare Trophy 2026-27 - Rajasthan Royals</a>
+          <p class="summary">Mohammed Shami to captain Bengal in Vijay Hazare Trophy 2026-27 Rajasthan Royals</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMiowFBVV95cUxQU3g1UFRfS0pVUUNXdGptWEotalA5NW11RHR1LXBmMkZuc29xc01NTDZ5dGZwT3NOSjhpUTdGS0ljRnk5enhUSGZzbTNDQ1N5emxPSFg2bmpvVHdzYnhQUFVCcjlrNmFzNjZZa0xxdkwtMWxwX0ZsRGZiM2MwcEk4VjZQNHZfYVB5dXY2RDEzYlVxbWFoLXEzaDVfdWh6c21pVUVv?oc=5" target="_blank" rel="noopener">Rajasthan Royals</a> &middot; <span class="pubdate">11 Dec, 09:40</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Mohammed Shami to captain Bengal in Vijay Hazare Trophy 2026-27 - Rajasthan Royals" data-url="https://news.google.com/rss/articles/CBMiowFBVV95cUxQU3g1UFRfS0pVUUNXdGptWEotalA5NW11RHR1LXBmMkZuc29xc01NTDZ5dGZwT3NOSjhpUTdGS0ljRnk5enhUSGZzbTNDQ1N5emxPSFg2bmpvVHdzYnhQUFVCcjlrNmFzNjZZa0xxdkwtMWxwX0ZsRGZiM2MwcEk4VjZQNHZfYVB5dXY2RDEzYlVxbWFoLXEzaDVfdWh6c21pVUVv?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMinwFBVV95cUxQSlQxd29DMG5HVEpLYXpDTGxEZHBuNkcxak9uVmVvTWgydnNjYjItWVZfOU9jLXZDZmhRLXE1UWZ0T0p2cUJRRzM3ODVtYzV1SGRST3kwdUc5NHFucVZxeWFlZXFiN0o4azk3eUFRZEtyUHVwMFZQcFVsdEh0TGxtUk01TDcweUhQWDNyMGRxaHlzVWRKdWZTWHR3MDFUUXM?oc=5" data-title="IPL 2027: Who can Rajasthan Royals buy at the auction? - Cricbuzz" data-summary="IPL 2027: Who can Rajasthan Royals buy at the auction? Cricbuzz" data-source="Cricbuzz" data-published="2026-12-11T03:55:44+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMinwFBVV95cUxQSlQxd29DMG5HVEpLYXpDTGxEZHBuNkcxak9uVmVvTWgydnNjYjItWVZfOU9jLXZDZmhRLXE1UWZ0T0p2cUJRRzM3ODVtYzV1SGRST3kwdUc5NHFucVZxeWFlZXFiN0o4azk3eUFRZEtyUHVwMFZQcFVsdEh0TGxtUk01TDcweUhQWDNyMGRxaHlzVWRKdWZTWHR3MDFUUXM?oc=5" target="_blank" rel="noopener">IPL 2027: Who can Rajasthan Royals buy at the auction? - Cricbuzz</a>
+          <p class="summary">IPL 2027: Who can Rajasthan Royals buy at the auction? Cricbuzz</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMinwFBVV95cUxQSlQxd29DMG5HVEpLYXpDTGxEZHBuNkcxak9uVmVvTWgydnNjYjItWVZfOU9jLXZDZmhRLXE1UWZ0T0p2cUJRRzM3ODVtYzV1SGRST3kwdUc5NHFucVZxeWFlZXFiN0o4azk3eUFRZEtyUHVwMFZQcFVsdEh0TGxtUk01TDcweUhQWDNyMGRxaHlzVWRKdWZTWHR3MDFUUXM?oc=5" target="_blank" rel="noopener">Cricbuzz</a> &middot; <span class="pubdate">11 Dec, 03:55</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="IPL 2027: Who can Rajasthan Royals buy at the auction? - Cricbuzz" data-url="https://news.google.com/rss/articles/CBMinwFBVV95cUxQSlQxd29DMG5HVEpLYXpDTGxEZHBuNkcxak9uVmVvTWgydnNjYjItWVZfOU9jLXZDZmhRLXE1UWZ0T0p2cUJRRzM3ODVtYzV1SGRST3kwdUc5NHFucVZxeWFlZXFiN0o4azk3eUFRZEtyUHVwMFZQcFVsdEh0TGxtUk01TDcweUhQWDNyMGRxaHlzVWRKdWZTWHR3MDFUUXM?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="cricket">
+        <h2>Cricket</h2>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1566613.html?ex_cid=OTC-RSS" data-title="Gay fifty eases finger fears after van Schalkwyk century" data-summary="Jorich van Schalkwyk makes century to give England bowlers a stiffer work-out" data-source="ESPNcricinfo" data-published="2026-12-11T16:29:59+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1566613.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Gay fifty eases finger fears after van Schalkwyk century</a>
+          <p class="summary">Jorich van Schalkwyk makes century to give England bowlers a stiffer work-out</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1566613.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">11 Dec, 16:29</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Gay fifty eases finger fears after van Schalkwyk century" data-url="https://www.cricinfo.com/ci/content/story/1566613.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1566487.html?ex_cid=OTC-RSS" data-title="Gay finger injury mars England progress in Durban warm-up" data-summary="England dominate SA Invitational XI but preparations take a blow ahead of Johannesburg Test" data-source="ESPNcricinfo" data-published="2026-12-11T16:20:40+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1566487.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Gay finger injury mars England progress in Durban warm-up</a>
+          <p class="summary">England dominate SA Invitational XI but preparations take a blow ahead of Johannesburg Test</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1566487.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">11 Dec, 16:20</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Gay finger injury mars England progress in Durban warm-up" data-url="https://www.cricinfo.com/ci/content/story/1566487.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1566610.html?ex_cid=OTC-RSS" data-title="Swanepoel banned for six matches for leaving in the middle of a final" data-summary="The former Lions now Titans allrounder receives punishment for offence made in March" data-source="ESPNcricinfo" data-published="2026-12-11T16:18:08+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1566610.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Swanepoel banned for six matches for leaving in the middle of a final</a>
+          <p class="summary">The former Lions now Titans allrounder receives punishment for offence made in March</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1566610.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">11 Dec, 16:18</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Swanepoel banned for six matches for leaving in the middle of a final" data-url="https://www.cricinfo.com/ci/content/story/1566610.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1566612.html?ex_cid=OTC-RSS" data-title="South Africa fight back but India remain in control" data-summary="Wolvaardt and Candler fifties give the hosts hope after Wyngaard&#x27;s five-for" data-source="ESPNcricinfo" data-published="2026-12-11T16:13:00+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1566612.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">South Africa fight back but India remain in control</a>
+          <p class="summary">Wolvaardt and Candler fifties give the hosts hope after Wyngaard&#x27;s five-for</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1566612.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">11 Dec, 16:13</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="South Africa fight back but India remain in control" data-url="https://www.cricinfo.com/ci/content/story/1566612.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="sport">
+        <h2>Sport</h2>
+        <article class="story" data-id="https://www.skysports.com/golf/news/12040/13622872/grant-thornton-invitational-lottie-woad-alex-fitzpatrick-impress-on-debut-at-pga-tour-lpga-tour-mixed-team-event" data-title="Fitzpatrick and Woad make fast start at PGA Tour&#x27;s mixed team event" data-summary="Jackson Koivun and Kiara Romero share the early lead with Jacob Bridgeman and Esther Henseleit at the Grant Thornton Invitational; All-English pair Alex Fitzpatrick and Lottie Woad are one back in the mixed team event; watch live on Saturday from 4pm on Sky Sports Golf Please use Chrome browser for a more accessible video player Alex Fitzpatrick made a strong start in his bid to complete a sweep of team events after partnering Lottie Woad to an impressive opening round at the Grant Thornton Invitational." data-source="Sky Sports" data-published="2026-12-11T23:54:00+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.skysports.com/golf/news/12040/13622872/grant-thornton-invitational-lottie-woad-alex-fitzpatrick-impress-on-debut-at-pga-tour-lpga-tour-mixed-team-event" target="_blank" rel="noopener">Fitzpatrick and Woad make fast start at PGA Tour&#x27;s mixed team event</a>
+          <p class="summary">Jackson Koivun and Kiara Romero share the early lead with Jacob Bridgeman and Esther Henseleit at the Grant Thornton Invitational; All-English pair Alex Fitzpatrick and Lottie Woad are one back in the mixed team event; watch live on Saturday from 4pm on Sky Sports Golf Please use Chrome browser for a more accessible video player Alex Fitzpatrick made a strong start in his bid to complete a sweep of team events after partnering Lottie Woad to an impressive opening round at the Grant Thornton Invitational.</p>
+          <span class="source"><a href="https://www.skysports.com/golf/news/12040/13622872/grant-thornton-invitational-lottie-woad-alex-fitzpatrick-impress-on-debut-at-pga-tour-lpga-tour-mixed-team-event" target="_blank" rel="noopener">Sky Sports</a> &middot; <span class="pubdate">11 Dec, 23:54</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Fitzpatrick and Woad make fast start at PGA Tour&#x27;s mixed team event" data-url="https://www.skysports.com/golf/news/12040/13622872/grant-thornton-invitational-lottie-woad-alex-fitzpatrick-impress-on-debut-at-pga-tour-lpga-tour-mixed-team-event">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/sport/boxing/articles/c83vg55exrgxo?at_medium=RSS&amp;at_campaign=rss" data-title="What time are the ringwalks? All you need to know about Fury v Joshua" data-summary="Tyson Fury and Anthony Joshua will finally meet in one of the biggest fights in British boxing history at Cardiff&#x27;s Principality Stadium in the early hours of Saturday, 12 December. For more than a decade, fans have dreamed of seeing the two heavyweight giants share a ring. There have been call-outs, insults, failed negotiations and countless occasions when it seemed the fight would never happen." data-source="BBC News" data-published="2026-12-11T23:38:52+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/sport/boxing/articles/c83vg55exrgxo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">What time are the ringwalks? All you need to know about Fury v Joshua</a>
+          <p class="summary">Tyson Fury and Anthony Joshua will finally meet in one of the biggest fights in British boxing history at Cardiff&#x27;s Principality Stadium in the early hours of Saturday, 12 December. For more than a decade, fans have dreamed of seeing the two heavyweight giants share a ring. There have been call-outs, insults, failed negotiations and countless occasions when it seemed the fight would never happen.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/sport/boxing/articles/c83vg55exrgxo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">11 Dec, 23:38</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="What time are the ringwalks? All you need to know about Fury v Joshua" data-url="https://www.bbc.co.uk/sport/boxing/articles/c83vg55exrgxo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.skysports.com/darts/news/12040/13622870/luke-littler-explains-darts-change-to-gen1s-at-world-championship-to-reverse-recent-slump-in-form" data-title="Littler explains equipment U-turn to reverse TV title slump at Worlds" data-summary="World No 1 Luke Littler has gone back to an old set of darts at the World Championship; Littler beat Christian Kist 3-0 in the first round on Friday; watch the second day of the World Darts Championship at 12.30pm and 7pm, live on Sky Sports Please use Chrome browser for a more accessible video player Luke Littler has revealed he has changed his darts to avert his recent slump in form after he cruised through to the second round of the World Darts Championship." data-source="Sky Sports" data-published="2026-12-11T23:40:00+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.skysports.com/darts/news/12040/13622870/luke-littler-explains-darts-change-to-gen1s-at-world-championship-to-reverse-recent-slump-in-form" target="_blank" rel="noopener">Littler explains equipment U-turn to reverse TV title slump at Worlds</a>
+          <p class="summary">World No 1 Luke Littler has gone back to an old set of darts at the World Championship; Littler beat Christian Kist 3-0 in the first round on Friday; watch the second day of the World Darts Championship at 12.30pm and 7pm, live on Sky Sports Please use Chrome browser for a more accessible video player Luke Littler has revealed he has changed his darts to avert his recent slump in form after he cruised through to the second round of the World Darts Championship.</p>
+          <span class="source"><a href="https://www.skysports.com/darts/news/12040/13622870/luke-littler-explains-darts-change-to-gen1s-at-world-championship-to-reverse-recent-slump-in-form" target="_blank" rel="noopener">Sky Sports</a> &middot; <span class="pubdate">11 Dec, 23:40</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Littler explains equipment U-turn to reverse TV title slump at Worlds" data-url="https://www.skysports.com/darts/news/12040/13622870/luke-littler-explains-darts-change-to-gen1s-at-world-championship-to-reverse-recent-slump-in-form">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/sport/boxing/articles/cqe87kx374ywo?at_medium=RSS&amp;at_campaign=rss" data-title="Cordina ends year with win on Fury-Joshua undercard" data-summary="Wales&#x27; Joe Cordina delivered a pointed statement as he convincingly beat Mexican Mauricio Lara on the undercard of Tyson Fury and Anthony Joshua&#x27;s Principality Stadium showdown. The 35-year-old Cardiff lightweight earned the biggest cheer of the preliminary fights as he won by unanimous decision in his home city." data-source="BBC News" data-published="2026-12-11T23:28:29+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/sport/boxing/articles/cqe87kx374ywo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Cordina ends year with win on Fury-Joshua undercard</a>
+          <p class="summary">Wales&#x27; Joe Cordina delivered a pointed statement as he convincingly beat Mexican Mauricio Lara on the undercard of Tyson Fury and Anthony Joshua&#x27;s Principality Stadium showdown. The 35-year-old Cardiff lightweight earned the biggest cheer of the preliminary fights as he won by unanimous decision in his home city.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/sport/boxing/articles/cqe87kx374ywo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">11 Dec, 23:28</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Cordina ends year with win on Fury-Joshua undercard" data-url="https://www.bbc.co.uk/sport/boxing/articles/cqe87kx374ywo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="india">
+        <h2>India News</h2>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/cxq6e15l223vo?at_medium=RSS&amp;at_campaign=rss" data-title="How Canada&#x27;s Carney and India&#x27;s Modi are mending ruptured ties" data-summary="For more than two years, ties between Ottawa and Delhi have been strained by a diplomatic chill and a freeze on trade talks, following allegations that Indian government agents were linked to the 2023 targeted killing of a Sikh separatist leader on Canadian soil. India denied the accusations, the two countries expelled each other&#x27;s diplomats, traded barbs routinely and abruptly suspended trade talks that had been making steady progress." data-source="BBC News" data-published="2026-12-11T23:37:14+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/cxq6e15l223vo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">How Canada&#x27;s Carney and India&#x27;s Modi are mending ruptured ties</a>
+          <p class="summary">For more than two years, ties between Ottawa and Delhi have been strained by a diplomatic chill and a freeze on trade talks, following allegations that Indian government agents were linked to the 2023 targeted killing of a Sikh separatist leader on Canadian soil. India denied the accusations, the two countries expelled each other&#x27;s diplomats, traded barbs routinely and abruptly suspended trade talks that had been making steady progress.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/cxq6e15l223vo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">11 Dec, 23:37</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="How Canada&#x27;s Carney and India&#x27;s Modi are mending ruptured ties" data-url="https://www.bbc.co.uk/news/articles/cxq6e15l223vo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://timesofindia.indiatimes.com/world/rest-of-world/quote-of-the-day-by-osho-life-is-not-a-problem-to-look-at-it-as-a-problem-is-to-take-a-wrong-step-a-lesson-on-letting-go-of-constant-worry-and-embracing-lifes-uncertainties/articleshow/136664371.cms" data-title="Quote of the day by Osho: &quot;Life is not a problem. To look at it as a problem is to take a wrong step...&quot;" data-summary="Osho says life should be viewed as a mystery to experience, rather than a problem to solve. His quote from Courage connects fear with people’s approaches to love, freedom, joy and experiences of each day. The article contrasts solving difficulties with curiosity about relationships, work, change and moments in life. It notes planning and problem-solving help, while viewing life only as tasks can narrow people’s attention." data-source="Times of India" data-published="2026-12-11T23:30:00+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://timesofindia.indiatimes.com/world/rest-of-world/quote-of-the-day-by-osho-life-is-not-a-problem-to-look-at-it-as-a-problem-is-to-take-a-wrong-step-a-lesson-on-letting-go-of-constant-worry-and-embracing-lifes-uncertainties/articleshow/136664371.cms" target="_blank" rel="noopener">Quote of the day by Osho: &quot;Life is not a problem. To look at it as a problem is to take a wrong step...&quot;</a>
+          <p class="summary">Osho says life should be viewed as a mystery to experience, rather than a problem to solve. His quote from Courage connects fear with people’s approaches to love, freedom, joy and experiences of each day. The article contrasts solving difficulties with curiosity about relationships, work, change and moments in life. It notes planning and problem-solving help, while viewing life only as tasks can narrow people’s attention.</p>
+          <span class="source"><a href="https://timesofindia.indiatimes.com/world/rest-of-world/quote-of-the-day-by-osho-life-is-not-a-problem-to-look-at-it-as-a-problem-is-to-take-a-wrong-step-a-lesson-on-letting-go-of-constant-worry-and-embracing-lifes-uncertainties/articleshow/136664371.cms" target="_blank" rel="noopener">Times of India</a> &middot; <span class="pubdate">11 Dec, 23:30</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Quote of the day by Osho: &quot;Life is not a problem. To look at it as a problem is to take a wrong step...&quot;" data-url="https://timesofindia.indiatimes.com/world/rest-of-world/quote-of-the-day-by-osho-life-is-not-a-problem-to-look-at-it-as-a-problem-is-to-take-a-wrong-step-a-lesson-on-letting-go-of-constant-worry-and-embracing-lifes-uncertainties/articleshow/136664371.cms">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.hindustantimes.com/india-news/india-admitted-as-full-member-state-ancient-civilizations-forum-shekhawat-101797014296013.html" data-title="India admitted as full member state Ancient Civilizations Forum: Shekhawat" data-summary="New Delhi, India has been admitted as a &quot;full member state&quot; of the Ancient Civilizations Forum, Union Culture Minister Gajendra Singh Shekhawat said on Friday, asserting the country joins the forum with a commitment to champion its civilisational heritage and strengthen cooperation in heritage preservation and restitution. &quot;Honoured to address the Ministerial Meeting of the Ancient Civilizations Forum in Rome following India&#x27;s admission as a Full Member State." data-source="Hindustan Times" data-published="2026-12-11T18:38:15+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://www.hindustantimes.com/india-news/india-admitted-as-full-member-state-ancient-civilizations-forum-shekhawat-101797014296013.html" target="_blank" rel="noopener">India admitted as full member state Ancient Civilizations Forum: Shekhawat</a>
+          <p class="summary">New Delhi, India has been admitted as a &quot;full member state&quot; of the Ancient Civilizations Forum, Union Culture Minister Gajendra Singh Shekhawat said on Friday, asserting the country joins the forum with a commitment to champion its civilisational heritage and strengthen cooperation in heritage preservation and restitution. &quot;Honoured to address the Ministerial Meeting of the Ancient Civilizations Forum in Rome following India&#x27;s admission as a Full Member State.</p>
+          <span class="source"><a href="https://www.hindustantimes.com/india-news/india-admitted-as-full-member-state-ancient-civilizations-forum-shekhawat-101797014296013.html" target="_blank" rel="noopener">Hindustan Times</a> &middot; <span class="pubdate">11 Dec, 18:38</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="India admitted as full member state Ancient Civilizations Forum: Shekhawat" data-url="https://www.hindustantimes.com/india-news/india-admitted-as-full-member-state-ancient-civilizations-forum-shekhawat-101797014296013.html">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/cm62p1xjx365o?at_medium=RSS&amp;at_campaign=rss" data-title="India-Bangladesh water treaty set to expire with no deal in sight" data-summary="For decades, India and Bangladesh feuded over water flowing from the Ganges. The river - known as Ganga in India and Padma in Bangladesh - is not only considered sacred by communities on both sides of the border, but it is vital to their economies. In 1996, the Ganges Water Treaty was the compromise, regulating how water was shared between January and May. The signing heralded a new era of co-operation between the neighbours. No-one argues the treaty is fit for purpose 30 years later." data-source="BBC News" data-published="2026-12-11T00:42:04+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/cm62p1xjx365o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">India-Bangladesh water treaty set to expire with no deal in sight</a>
+          <p class="summary">For decades, India and Bangladesh feuded over water flowing from the Ganges. The river - known as Ganga in India and Padma in Bangladesh - is not only considered sacred by communities on both sides of the border, but it is vital to their economies. In 1996, the Ganges Water Treaty was the compromise, regulating how water was shared between January and May. The signing heralded a new era of co-operation between the neighbours. No-one argues the treaty is fit for purpose 30 years later.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/cm62p1xjx365o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">11 Dec, 00:42</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="India-Bangladesh water treaty set to expire with no deal in sight" data-url="https://www.bbc.co.uk/news/articles/cm62p1xjx365o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+  </main>
+  <div id="bookmarks-view" hidden></div>
+  <footer>Built automatically from live RSS feeds &mdash; no AI-generated content.</footer>
+  <script>
+    (function () {
+      var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.section'));
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach(function (c) { c.classList.remove('active'); });
+          chip.classList.add('active');
+          var topic = chip.getAttribute('data-topic');
+          sections.forEach(function (s) {
+            s.hidden = topic !== 'all' && s.getAttribute('data-topic') !== topic;
+          });
+        });
+      });
+
+      if (navigator.share) {
+        Array.prototype.slice.call(document.querySelectorAll('.share-btn')).forEach(function (btn) {
+          btn.hidden = false;
+          btn.addEventListener('click', function () {
+            navigator.share({
+              title: btn.getAttribute('data-title'),
+              url: btn.getAttribute('data-url')
+            }).catch(function () {});
+          });
+        });
+      }
+
+      // Dark mode - persisted, applied before paint on every future load by
+      // the small script at the top of <head>; this handler just flips it.
+      var themeToggle = document.getElementById('theme-toggle');
+      function refreshThemeLabel() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeToggle.textContent = isDark ? '☀️ Light mode' : '🌙 Dark mode';
+      }
+      refreshThemeLabel();
+      themeToggle.addEventListener('click', function () {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          try { localStorage.setItem('manojTheme', 'light'); } catch (e) {}
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          try { localStorage.setItem('manojTheme', 'dark'); } catch (e) {}
+        }
+        refreshThemeLabel();
+      });
+
+      // Bookmarks - stores each bookmarked story's full content (not just
+      // its link), because tomorrow's rebuild removes the story from this
+      // page entirely; only localStorage will still have it. Shared across
+      // every page on this site (today's edition, any archive date) since
+      // localStorage is per-origin, not per-page.
+      var BOOKMARK_KEY = 'manojBookmarks';
+
+      function getBookmarks() {
+        try { return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '[]'); }
+        catch (e) { return []; }
+      }
+      function saveBookmarks(list) {
+        try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+      function updateBookmarksCount() {
+        var el = document.getElementById('bookmarks-count');
+        if (el) el.textContent = getBookmarks().length;
+      }
+      function syncBookmarkButtons() {
+        var bookmarks = getBookmarks();
+        Array.prototype.slice.call(document.querySelectorAll('.story')).forEach(function (story) {
+          var id = story.getAttribute('data-id');
+          var btn = story.querySelector('.bookmark-btn');
+          if (!btn) return;
+          var bookmarked = bookmarks.some(function (b) { return b.id === id; });
+          btn.classList.toggle('active', bookmarked);
+          btn.innerHTML = bookmarked ? '★ Bookmarked' : '☆ Bookmark';
+        });
+        updateBookmarksCount();
+      }
+      function toggleBookmark(story) {
+        var id = story.getAttribute('data-id');
+        var bookmarks = getBookmarks();
+        var idx = -1;
+        for (var i = 0; i < bookmarks.length; i++) {
+          if (bookmarks[i].id === id) { idx = i; break; }
+        }
+        if (idx >= 0) {
+          bookmarks.splice(idx, 1);
+        } else {
+          bookmarks.unshift({
+            id: id,
+            title: story.getAttribute('data-title'),
+            summary: story.getAttribute('data-summary'),
+            source: story.getAttribute('data-source'),
+            published: story.getAttribute('data-published'),
+            section: story.getAttribute('data-section'),
+            paywalled: story.getAttribute('data-paywalled') === 'true'
+          });
+        }
+        saveBookmarks(bookmarks);
+        syncBookmarkButtons();
+        if (!bookmarksView.hidden) renderBookmarksView();
+      }
+      Array.prototype.slice.call(document.querySelectorAll('.bookmark-btn')).forEach(function (btn) {
+        btn.addEventListener('click', function () { toggleBookmark(btn.closest('.story')); });
+      });
+      syncBookmarkButtons();
+
+      function escapeHtml(s) {
+        var div = document.createElement('div');
+        div.textContent = s || '';
+        return div.innerHTML;
+      }
+      function renderBookmarksView() {
+        var bookmarks = getBookmarks();
+        if (!bookmarks.length) {
+          bookmarksView.innerHTML = '<p class="bookmarks-empty">No bookmarks yet &mdash; tap Bookmark on any story to save it here, even after it drops off the daily page.</p>';
+          return;
+        }
+        bookmarksView.innerHTML = bookmarks.map(function (b) {
+          var paywallHtml = b.paywalled ? '<span class="paywall">🔒 May require a subscription</span>' : '';
+          var pub = '';
+          try {
+            pub = new Date(b.published).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+          } catch (e) {}
+          return '<article class="story">' +
+            '<span class="pick-topic">' + escapeHtml(b.section) + '</span>' +
+            '<a class="headline" href="' + escapeHtml(b.id) + '" target="_blank" rel="noopener">' + escapeHtml(b.title) + '</a>' +
+            '<p class="summary">' + escapeHtml(b.summary) + '</p>' +
+            '<span class="source">' + escapeHtml(b.source) + (pub ? ' &middot; <span class="pubdate">' + escapeHtml(pub) + '</span>' : '') + '</span>' +
+            paywallHtml +
+            '<button type="button" class="bookmark-btn active" data-bookmark-id="' + escapeHtml(b.id) + '">★ Remove bookmark</button>' +
+            '</article>';
+        }).join('');
+        Array.prototype.slice.call(bookmarksView.querySelectorAll('.bookmark-btn')).forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-bookmark-id');
+            saveBookmarks(getBookmarks().filter(function (b) { return b.id !== id; }));
+            syncBookmarkButtons();
+            renderBookmarksView();
+          });
+        });
+      }
+
+      var bookmarksToggle = document.getElementById('bookmarks-toggle');
+      var bookmarksView = document.getElementById('bookmarks-view');
+      var mainEl = document.querySelector('main');
+      var filterBarEl = document.querySelector('.filter-bar');
+      var topPicksEl = document.querySelector('.top-picks');
+      var introEl = document.querySelector('.intro');
+      bookmarksToggle.addEventListener('click', function () {
+        var showingBookmarks = !bookmarksView.hidden;
+        bookmarksView.hidden = showingBookmarks;
+        mainEl.hidden = !showingBookmarks;
+        if (filterBarEl) filterBarEl.hidden = !showingBookmarks;
+        if (topPicksEl) topPicksEl.hidden = !showingBookmarks;
+        if (introEl) introEl.hidden = !showingBookmarks;
+        bookmarksToggle.classList.toggle('active', !showingBookmarks);
+        if (!showingBookmarks) renderBookmarksView();
+      });
+    })();
+  </script>
+</body>
+</html>
