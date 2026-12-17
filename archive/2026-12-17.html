@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>
+  // Applied before first paint so switching to dark mode once never causes
+  // a flash of the light theme on every later page load.
+  (function () {
+    try {
+      if (localStorage.getItem('manojTheme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manoj's Daily Briefing — Thursday, 17 December 2026</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.png" type="image/png">
+<link rel="apple-touch-icon" href="../icon.png">
+<meta name="theme-color" content="#1a2a4a">
+<style>
+  :root {
+    --navy: #1a2a4a;
+    --accent: #1a2a4a;
+    --cream: #f4f4f2;
+    --card-bg: #ffffff;
+    --text: #1a1a1a;
+    --muted: #767676;
+    --source: #999999;
+    --rule: #d8d4c8;
+    --paywall-bg: #fff4e6;
+    --paywall-text: #92400e;
+    --paywall-border: #f0d2a6;
+  }
+  [data-theme="dark"] {
+    --navy: #24406e;
+    --accent: #8fb0e8;
+    --cream: #14181f;
+    --card-bg: #1f2530;
+    --text: #e8e8e6;
+    --muted: #a8a8a8;
+    --source: #8a8a8a;
+    --rule: #333844;
+    --paywall-bg: #3a2c14;
+    --paywall-text: #f0c987;
+    --paywall-border: #5a4520;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--text);
+  }
+  .masthead {
+    background: var(--navy);
+    padding: 32px 20px;
+    text-align: center;
+  }
+  .masthead h1 {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+  .masthead .date {
+    display: block;
+    margin-top: 8px;
+    color: #c9d2e3;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .masthead-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .masthead-controls select,
+  .masthead-controls button {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #3a4a6a;
+    background: #22345c;
+    color: #fff;
+    cursor: pointer;
+  }
+  .bookmarks-toggle.active {
+    background: #e9b949;
+    border-color: #e9b949;
+    color: #1a2a4a;
+  }
+  #bookmarks-view {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px 20px 60px;
+  }
+  #bookmarks-view[hidden] {
+    display: none;
+  }
+  .bookmarks-empty {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+    padding: 20px 0;
+    text-align: center;
+  }
+  .intro {
+    max-width: 680px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    text-align: center;
+  }
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px 20px 60px;
+  }
+  .section {
+    margin-top: 32px;
+  }
+  .section h2 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 6px;
+    margin: 0 0 14px;
+  }
+  .story {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .story:last-child {
+    border-bottom: none;
+  }
+  .headline {
+    display: block;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--accent);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+  .headline:hover {
+    text-decoration: underline;
+  }
+  .summary {
+    margin: 6px 0 8px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .source {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-variant: small-caps;
+    letter-spacing: 0.5px;
+  }
+  .source a {
+    color: var(--source);
+    text-decoration: none;
+  }
+  .source a:hover {
+    text-decoration: underline;
+  }
+  .no-story {
+    padding: 6px 0 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    color: var(--source);
+    font-style: italic;
+  }
+  .paywall {
+    display: inline-block;
+    margin-top: 6px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: var(--paywall-text);
+    background: var(--paywall-bg);
+    border: 1px solid var(--paywall-border);
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+  .pubdate {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: var(--source);
+  }
+  .share-btn, .bookmark-btn {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--accent);
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 4px 12px;
+    cursor: pointer;
+  }
+  .bookmark-btn {
+    margin-left: 6px;
+  }
+  .bookmark-btn.active {
+    background: var(--accent);
+    color: var(--cream);
+    border-color: var(--accent);
+  }
+  .top-picks {
+    max-width: 680px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+  }
+  .top-picks-label {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .pick {
+    display: block;
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .pick-topic {
+    display: block;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+  }
+  .pick-headline {
+    display: block;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .filter-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--cream);
+    border-bottom: 1px solid var(--rule);
+    padding: 10px 20px;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    flex: 0 0 auto;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--accent);
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--navy);
+    color: #ffffff;
+    border-color: var(--navy);
+  }
+  .section[hidden],
+  .filter-bar[hidden],
+  .top-picks[hidden],
+  .intro[hidden],
+  main[hidden] {
+    display: none;
+  }
+  footer {
+    max-width: 680px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: var(--source);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="masthead">
+    <h1>Manoj's Daily Briefing</h1>
+    <span class="date">Thursday, 17 December 2026, Updated as of 13:13 GMT</span>
+    <div class="masthead-controls">
+      <select onchange="if (this.value) { window.location.href = this.value; }" aria-label="Jump to a previous edition" style="margin-top:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid #3a4a6a;background:#22345c;color:#fff;"><option value="https://williamgitty.github.io/manoj-daily-briefing/">Today</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-17.html" selected>Thursday, 17 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-16.html">Wednesday, 16 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-15.html">Tuesday, 15 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-13.html">Sunday, 13 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-12.html">Saturday, 12 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-11.html">Friday, 11 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-10.html">Thursday, 10 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-09.html">Wednesday, 09 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-08.html">Tuesday, 08 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-07.html">Monday, 07 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-06.html">Sunday, 06 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-05.html">Saturday, 05 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-04.html">Friday, 04 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-03.html">Thursday, 03 December 2026</option></select>
+      <button type="button" id="theme-toggle" aria-label="Toggle dark mode">&#127769; Dark mode</button>
+      <button type="button" id="bookmarks-toggle" class="bookmarks-toggle" aria-label="View bookmarked stories">&#128278; Bookmarks (<span id="bookmarks-count">0</span>)</button>
+    </div>
+  </div>
+  <div class="top-picks">
+    <div class="top-picks-label">Right now</div>
+      <a class="pick" href="https://news.google.com/rss/articles/CBMi-wFBVV95cUxQMVlHT3NMV0IxQlZTQW1KV3RkV2JDSlMzaksweGhEUGlFV1VHMm5PWTNnMy1Va2VRdjRDclBWWDdRQlBoS0JiNGJzN1MtM3pMM1htRVFGQ1pCRTlxdmkwNmtBZjJpU1dtNDNrdUxMYjVTNlJSY3JVb1ZBNlB5cTVlalVwaHpYQ2ZHZjYtV0xHcWlPbjhXME5laW0wYy1EbG5oRHJYSFNHQ2NiT2hMWVgzM3JfaUIyUGYxSVUyNGdWMkdybWlaUGw2dkdjX3o0UDNzbXRERlM1dlJBZkFzSURyeUdqaUFLUVJCODdKd3dNejBMcE54Ml9zSHp0Z9IBggJBVV95cUxPelIxUEVpV0o2amFqSndJdGh0MEluWW5uRkt0T1JiU1VTQjFZQnd1N0JUR1JlV29SZmJCcFd6cm5sajZYVWhaa1FEcVpYRXBlUW5GMWpaakdBRWpXNGdqOHh0b0h4NS1pc1ZCWlJsYTNYYUVSVUNPQkZ3bDU5aERKbFZsQ0dBcVFKUFNqSWZqTk4yUUZqVXlreVdwQzZrbGpBc2x5cjNJN09HaFVLTkRmcFNRWUg3YnV3SnpQWkZ6QkE4c2xScXFSTVJIRElsWi1rVXdYa2EzT0otQ1pMLTFidXZRYzZ2UFZ0a2J4UHAxNWl4YjNoaUo3ajk0UEpUMlNyekE?oc=5" target="_blank" rel="noopener">
+        <span class="pick-topic">Rajasthan Royals</span>
+        <span class="pick-headline">RR Probable Playing XII, IPL 2027: Squad composition, full list of players; Rajasthan Royals predicted line-up - Sportstar</span>
+      </a>
+      <a class="pick" href="https://www.sciencedaily.com/releases/2026/12/261214215242.htm" target="_blank" rel="noopener">
+        <span class="pick-topic">Health &amp; Fitness</span>
+        <span class="pick-headline">Fluctuating blood pressure may be more dangerous than previously thought</span>
+      </a>
+      <a class="pick" href="https://www.theverge.com/tech/1058002/tiktok-eu-dsa-fine-addictive-design-features" target="_blank" rel="noopener">
+        <span class="pick-topic">Tech</span>
+        <span class="pick-headline">TikTok hit with record $1.6 billion EU fine over ‘addictive’ design</span>
+      </a>
+  </div>
+  <nav class="filter-bar"><button type="button" class="chip active" data-topic="all">All</button><button type="button" class="chip" data-topic="tech">Tech</button><button type="button" class="chip" data-topic="ai">AI</button><button type="button" class="chip" data-topic="politics_uk">Politics — UK</button><button type="button" class="chip" data-topic="politics_global">Politics — Global</button><button type="button" class="chip" data-topic="health">Health &amp; Fitness</button><button type="button" class="chip" data-topic="bcci">BCCI</button><button type="button" class="chip" data-topic="rajasthan_royals">Rajasthan Royals</button><button type="button" class="chip" data-topic="cricket">Cricket</button><button type="button" class="chip" data-topic="sport">Sport</button><button type="button" class="chip" data-topic="india">India News</button></nav>
+  <p class="intro">All stories below were published within the last 24 hours, pulled directly from source RSS feeds. Where a section has no qualifying story, that is stated explicitly.</p>
+  <main>
+      <section class="section" data-topic="tech">
+        <h2>Tech</h2>
+        <article class="story" data-id="https://www.theverge.com/tech/1058002/tiktok-eu-dsa-fine-addictive-design-features" data-title="TikTok hit with record $1.6 billion EU fine over ‘addictive’ design" data-summary="TikTok has been fined €1.91 billion (about $1.6 billion) under the European Union&#x27;s online protection laws for &quot;neglecting the harmful impact of its addictive design&quot; on its users. The European Commission says it found that TikTok features such as infinite scroll, autoplay, short videos, and personalised feeds lead to &quot;excessive and compulsive use of the […]" data-source="The Verge" data-published="2026-12-17T13:07:21+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://www.theverge.com/tech/1058002/tiktok-eu-dsa-fine-addictive-design-features" target="_blank" rel="noopener">TikTok hit with record $1.6 billion EU fine over ‘addictive’ design</a>
+          <p class="summary">TikTok has been fined €1.91 billion (about $1.6 billion) under the European Union&#x27;s online protection laws for &quot;neglecting the harmful impact of its addictive design&quot; on its users. The European Commission says it found that TikTok features such as infinite scroll, autoplay, short videos, and personalised feeds lead to &quot;excessive and compulsive use of the […]</p>
+          <span class="source"><a href="https://www.theverge.com/tech/1058002/tiktok-eu-dsa-fine-addictive-design-features" target="_blank" rel="noopener">The Verge</a> &middot; <span class="pubdate">17 Dec, 13:07</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="TikTok hit with record $1.6 billion EU fine over ‘addictive’ design" data-url="https://www.theverge.com/tech/1058002/tiktok-eu-dsa-fine-addictive-design-features">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/c65y110zw4xwo?at_medium=RSS&amp;at_campaign=rss" data-title="England&#x27;s esports team crowned champions of Europe" data-summary="England&#x27;s eLions gaming squad have been crowned champions after winning the UEFA eEuropean Championships. The eLions&#x27; win came after lead England player Donovan &quot;Tekkz&quot; Hunt defeated Portugal&#x27;s JoÃ£o &#x27;Jafonso&#x27; Vasconcelos 3-1 in the grand final held in London. Tekkz won the tournament alongside Kylem &quot;Lyricz&quot; Edwards, Nick Den Hamer, Jordan Denman and Saahib Singh Reehal." data-source="BBC News" data-published="2026-12-17T13:05:17+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/c65y110zw4xwo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">England&#x27;s esports team crowned champions of Europe</a>
+          <p class="summary">England&#x27;s eLions gaming squad have been crowned champions after winning the UEFA eEuropean Championships. The eLions&#x27; win came after lead England player Donovan &quot;Tekkz&quot; Hunt defeated Portugal&#x27;s JoÃ£o &#x27;Jafonso&#x27; Vasconcelos 3-1 in the grand final held in London. Tekkz won the tournament alongside Kylem &quot;Lyricz&quot; Edwards, Nick Den Hamer, Jordan Denman and Saahib Singh Reehal.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/c65y110zw4xwo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">17 Dec, 13:05</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="England&#x27;s esports team crowned champions of Europe" data-url="https://www.bbc.co.uk/news/articles/c65y110zw4xwo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://arstechnica.com/science/2026/12/science-corp-is-making-a-living-brain-implant/" data-title="Science Corp. is making a &quot;living&quot; brain implant" data-summary="For people with Parkinson’s disease , everyday movements like getting out of a chair or getting dressed can be difficult. Existing treatments help mask the disease’s motor symptoms, but they all have limitations. Brain-computer interface company Science Corp. wants to improve on current options." data-source="Ars Technica" data-published="2026-12-17T13:00:01+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://arstechnica.com/science/2026/12/science-corp-is-making-a-living-brain-implant/" target="_blank" rel="noopener">Science Corp. is making a &quot;living&quot; brain implant</a>
+          <p class="summary">For people with Parkinson’s disease , everyday movements like getting out of a chair or getting dressed can be difficult. Existing treatments help mask the disease’s motor symptoms, but they all have limitations. Brain-computer interface company Science Corp. wants to improve on current options.</p>
+          <span class="source"><a href="https://arstechnica.com/science/2026/12/science-corp-is-making-a-living-brain-implant/" target="_blank" rel="noopener">Ars Technica</a> &middot; <span class="pubdate">17 Dec, 13:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Science Corp. is making a &quot;living&quot; brain implant" data-url="https://arstechnica.com/science/2026/12/science-corp-is-making-a-living-brain-implant/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theverge.com/tech/1057665/govee-hack-fix-15-million-accounts-remote-control-shenzhen-intellirocks" data-title="Your Govee smart Christmas lights could have given a hacker your home address" data-summary="‘The accidental hacker’ strikes again, messing with our smart homes from another continent. ’Tis the season you might be jealous of your neighbor’s house, all lit up in festive color. Perhaps it’s time to add a string of smart LEDs? But before you buy, you might want to hear how Govee, one of the leaders in the category, handled a massive security snafu." data-source="The Verge" data-published="2026-12-17T13:00:00+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://www.theverge.com/tech/1057665/govee-hack-fix-15-million-accounts-remote-control-shenzhen-intellirocks" target="_blank" rel="noopener">Your Govee smart Christmas lights could have given a hacker your home address</a>
+          <p class="summary">‘The accidental hacker’ strikes again, messing with our smart homes from another continent. ’Tis the season you might be jealous of your neighbor’s house, all lit up in festive color. Perhaps it’s time to add a string of smart LEDs? But before you buy, you might want to hear how Govee, one of the leaders in the category, handled a massive security snafu.</p>
+          <span class="source"><a href="https://www.theverge.com/tech/1057665/govee-hack-fix-15-million-accounts-remote-control-shenzhen-intellirocks" target="_blank" rel="noopener">The Verge</a> &middot; <span class="pubdate">17 Dec, 13:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Your Govee smart Christmas lights could have given a hacker your home address" data-url="https://www.theverge.com/tech/1057665/govee-hack-fix-15-million-accounts-remote-control-shenzhen-intellirocks">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="ai">
+        <h2>AI</h2>
+        <article class="story" data-id="https://arstechnica.com/ai/2026/12/open-models-had-a-moment-this-year-heres-what-you-need-to-know-about-them/" data-title="Open models had a moment this year: Here&#x27;s what you need to know about them." data-summary="There’s no question that open source AI had a moment in 2026. As we enter another year that may bring further development and deployment of open models, it’s worth taking stock of what open source AI is and isn’t—and what it can and can’t offer." data-source="Ars Technica" data-published="2026-12-17T12:00:05+00:00" data-section="AI" data-paywalled="false">
+          <a class="headline" href="https://arstechnica.com/ai/2026/12/open-models-had-a-moment-this-year-heres-what-you-need-to-know-about-them/" target="_blank" rel="noopener">Open models had a moment this year: Here&#x27;s what you need to know about them.</a>
+          <p class="summary">There’s no question that open source AI had a moment in 2026. As we enter another year that may bring further development and deployment of open models, it’s worth taking stock of what open source AI is and isn’t—and what it can and can’t offer.</p>
+          <span class="source"><a href="https://arstechnica.com/ai/2026/12/open-models-had-a-moment-this-year-heres-what-you-need-to-know-about-them/" target="_blank" rel="noopener">Ars Technica</a> &middot; <span class="pubdate">17 Dec, 12:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Open models had a moment this year: Here&#x27;s what you need to know about them." data-url="https://arstechnica.com/ai/2026/12/open-models-had-a-moment-this-year-heres-what-you-need-to-know-about-them/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.technologyreview.com/2026/12/17/1153367/charts-ai-2026/" data-title="These 10 charts show what changed in AI in 2026" data-summary="The technology is being used to launch massive cyberattacks around the world, solve some of the hardest problems in mathematics, and even improve itself . At the same time, the AI boom continues to concentrate power among a handful of countries and companies, with China quickly catching up to the US. AI is propping up the US economy and profoundly changing people’s lives, yet the public has very little say in how it’s governed." data-source="MIT Technology Review" data-published="2026-12-17T09:40:09+00:00" data-section="AI" data-paywalled="true">
+          <a class="headline" href="https://www.technologyreview.com/2026/12/17/1153367/charts-ai-2026/" target="_blank" rel="noopener">These 10 charts show what changed in AI in 2026</a>
+          <p class="summary">The technology is being used to launch massive cyberattacks around the world, solve some of the hardest problems in mathematics, and even improve itself . At the same time, the AI boom continues to concentrate power among a handful of countries and companies, with China quickly catching up to the US. AI is propping up the US economy and profoundly changing people’s lives, yet the public has very little say in how it’s governed.</p>
+          <span class="source"><a href="https://www.technologyreview.com/2026/12/17/1153367/charts-ai-2026/" target="_blank" rel="noopener">MIT Technology Review</a> &middot; <span class="pubdate">17 Dec, 09:40</span></span>
+          <span class="paywall">🔒 May require a subscription</span>
+          <button type="button" class="share-btn" hidden data-title="These 10 charts show what changed in AI in 2026" data-url="https://www.technologyreview.com/2026/12/17/1153367/charts-ai-2026/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://techcrunch.com/2026/12/16/how-higgsfield-built-a-fast-growing-business-around-ai-video/" data-title="How Higgsfield built a fast-growing business around AI video" data-summary="Higgsfield, which makes AI tools that let creators and businesses produce professional-looking video, is one of the fastest-growing companies in the competitive AI startup sector. Earlier this month, the three-year-old company was reportedly preparing to close an extension to its funding round that would value it at approximately $15 billion, nearly tripling its valuation in four months." data-source="TechCrunch" data-published="2026-12-17T04:53:24+00:00" data-section="AI" data-paywalled="false">
+          <a class="headline" href="https://techcrunch.com/2026/12/16/how-higgsfield-built-a-fast-growing-business-around-ai-video/" target="_blank" rel="noopener">How Higgsfield built a fast-growing business around AI video</a>
+          <p class="summary">Higgsfield, which makes AI tools that let creators and businesses produce professional-looking video, is one of the fastest-growing companies in the competitive AI startup sector. Earlier this month, the three-year-old company was reportedly preparing to close an extension to its funding round that would value it at approximately $15 billion, nearly tripling its valuation in four months.</p>
+          <span class="source"><a href="https://techcrunch.com/2026/12/16/how-higgsfield-built-a-fast-growing-business-around-ai-video/" target="_blank" rel="noopener">TechCrunch</a> &middot; <span class="pubdate">17 Dec, 04:53</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="How Higgsfield built a fast-growing business around AI video" data-url="https://techcrunch.com/2026/12/16/how-higgsfield-built-a-fast-growing-business-around-ai-video/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.zdnet.com/health/ask-strava-beta-chat-data-insights/" data-title="Strava’s new chatbot will discuss your fitness data with you" data-summary="Strava is about to do way more than post your afternoon run on your friend’s Home tab. The software has surged in popularity over the past two years as an earnest, exercise-centric social media app for runners and cyclists. Now, a new update lets users analyze their workout data — and connect it to wearables — through a chat interface. Also: Strength training is Strava’s No." data-source="ZDNet" data-published="2026-12-16T19:47:11+00:00" data-section="AI" data-paywalled="false">
+          <a class="headline" href="https://www.zdnet.com/health/ask-strava-beta-chat-data-insights/" target="_blank" rel="noopener">Strava’s new chatbot will discuss your fitness data with you</a>
+          <p class="summary">Strava is about to do way more than post your afternoon run on your friend’s Home tab. The software has surged in popularity over the past two years as an earnest, exercise-centric social media app for runners and cyclists. Now, a new update lets users analyze their workout data — and connect it to wearables — through a chat interface. Also: Strength training is Strava’s No.</p>
+          <span class="source"><a href="https://www.zdnet.com/health/ask-strava-beta-chat-data-insights/" target="_blank" rel="noopener">ZDNet</a> &middot; <span class="pubdate">16 Dec, 19:47</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Strava’s new chatbot will discuss your fitness data with you" data-url="https://www.zdnet.com/health/ask-strava-beta-chat-data-insights/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="politics_uk">
+        <h2>Politics — UK</h2>
+        <article class="story" data-id="https://www.theguardian.com/politics/live/2026/dec/17/andy-burnham-10-year-plan-for-britain-trains-bus-house-building-water-ownership-latest-news-updates" data-title="House of Lords to be replaced by an elected senate, Burnham tells MPs as he sets out his 10-year plan – UK politics live" data-summary="Prime minister addresses Commons on his 10-year plan and says an elected senate of the nations and regions will replace the upper chamberAnother care worker follows Sam. Gracie says she is from Angola and proud to be part of the “diverse social care workforce”. She has been a care worker for a decade, she says.For me, social care is so much more than a job." data-source="The Guardian" data-published="2026-12-17T12:58:29+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/politics/live/2026/dec/17/andy-burnham-10-year-plan-for-britain-trains-bus-house-building-water-ownership-latest-news-updates" target="_blank" rel="noopener">House of Lords to be replaced by an elected senate, Burnham tells MPs as he sets out his 10-year plan – UK politics live</a>
+          <p class="summary">Prime minister addresses Commons on his 10-year plan and says an elected senate of the nations and regions will replace the upper chamberAnother care worker follows Sam. Gracie says she is from Angola and proud to be part of the “diverse social care workforce”. She has been a care worker for a decade, she says.For me, social care is so much more than a job.</p>
+          <span class="source"><a href="https://www.theguardian.com/politics/live/2026/dec/17/andy-burnham-10-year-plan-for-britain-trains-bus-house-building-water-ownership-latest-news-updates" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">17 Dec, 12:58</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="House of Lords to be replaced by an elected senate, Burnham tells MPs as he sets out his 10-year plan – UK politics live" data-url="https://www.theguardian.com/politics/live/2026/dec/17/andy-burnham-10-year-plan-for-britain-trains-bus-house-building-water-ownership-latest-news-updates">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/cmx200le009lo?at_medium=RSS&amp;at_campaign=rss" data-title="Analysis: Burnham&#x27;s 10-year plan felt like the launch of a personal manifesto" data-summary="This morning felt like classic Brand Burnham. The document itself is plastered with pictures of the prime minister and mocked-up handwritten sentences pepper the pages. His presentation in east London was delivered without an autocue, the prime minister instead glancing down at hand scribbled notes and a collection of bits of paper. His cabinet were sitting in front of him in the first few rows. It felt like a manifesto launch before a general election." data-source="BBC News" data-published="2026-12-17T12:57:51+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/cmx200le009lo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Analysis: Burnham&#x27;s 10-year plan felt like the launch of a personal manifesto</a>
+          <p class="summary">This morning felt like classic Brand Burnham. The document itself is plastered with pictures of the prime minister and mocked-up handwritten sentences pepper the pages. His presentation in east London was delivered without an autocue, the prime minister instead glancing down at hand scribbled notes and a collection of bits of paper. His cabinet were sitting in front of him in the first few rows. It felt like a manifesto launch before a general election.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/cmx200le009lo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">17 Dec, 12:57</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Analysis: Burnham&#x27;s 10-year plan felt like the launch of a personal manifesto" data-url="https://www.bbc.co.uk/news/articles/cmx200le009lo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.economist.com/britain/2026/12/17/andy-burnhams-ten-year-plan-is-a-damp-squib" data-title="Andy Burnham’s ten-year plan is a damp squib" data-summary="Britain’s prime minister is still putting off the big decisions" data-source="The Economist" data-published="2026-12-17T12:16:32+00:00" data-section="Politics — UK" data-paywalled="true">
+          <a class="headline" href="https://www.economist.com/britain/2026/12/17/andy-burnhams-ten-year-plan-is-a-damp-squib" target="_blank" rel="noopener">Andy Burnham’s ten-year plan is a damp squib</a>
+          <p class="summary">Britain’s prime minister is still putting off the big decisions</p>
+          <span class="source"><a href="https://www.economist.com/britain/2026/12/17/andy-burnhams-ten-year-plan-is-a-damp-squib" target="_blank" rel="noopener">The Economist</a> &middot; <span class="pubdate">17 Dec, 12:16</span></span>
+          <span class="paywall">🔒 May require a subscription</span>
+          <button type="button" class="share-btn" hidden data-title="Andy Burnham’s ten-year plan is a damp squib" data-url="https://www.economist.com/britain/2026/12/17/andy-burnhams-ten-year-plan-is-a-damp-squib">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theguardian.com/politics/2026/dec/17/senate-nations-regions-replace-house-of-lords-andy-burnham-10-year-plan" data-title="Lords to be scrapped and replaced with elected senate by 2030 under Burnham’s 10-year plan" data-summary="PM plans to replace unelected peers with chamber of national and regional representatives voted for in general elections• UK politics live – latest updatesAndy Burnham has pledged to replace the House of Lords with a senate of the nations and regions by 2030, as he gears up for a showdown with Britain’s unelected peers.In one of the most radical proposals laid out in his 10-year plan for Britain, the prime minister said he would “waste no time” in replacing the Lords with a new second chamber which would be drawn from votes at the next general election." data-source="The Guardian" data-published="2026-12-17T12:57:01+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/politics/2026/dec/17/senate-nations-regions-replace-house-of-lords-andy-burnham-10-year-plan" target="_blank" rel="noopener">Lords to be scrapped and replaced with elected senate by 2030 under Burnham’s 10-year plan</a>
+          <p class="summary">PM plans to replace unelected peers with chamber of national and regional representatives voted for in general elections• UK politics live – latest updatesAndy Burnham has pledged to replace the House of Lords with a senate of the nations and regions by 2030, as he gears up for a showdown with Britain’s unelected peers.In one of the most radical proposals laid out in his 10-year plan for Britain, the prime minister said he would “waste no time” in replacing the Lords with a new second chamber which would be drawn from votes at the next general election.</p>
+          <span class="source"><a href="https://www.theguardian.com/politics/2026/dec/17/senate-nations-regions-replace-house-of-lords-andy-burnham-10-year-plan" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">17 Dec, 12:57</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Lords to be scrapped and replaced with elected senate by 2030 under Burnham’s 10-year plan" data-url="https://www.theguardian.com/politics/2026/dec/17/senate-nations-regions-replace-house-of-lords-andy-burnham-10-year-plan">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="politics_global">
+        <h2>Politics — Global</h2>
+        <article class="story" data-id="https://www.theguardian.com/business/2026/dec/17/bank-of-england-interest-rates-hold-uk-economy" data-title="Bank of England leaves interest rates on hold at 4%" data-summary="MPC vote wrongfoots City predictions of rise and underlines fears over strength of UK economyBusiness live – latest updatesThe Bank of England has kept interest rates on hold at 4%, underscoring concerns over the strength of the UK economy as households brace for higher winter energy bills fuelled by the conflict in the Middle East.In a decision wrongfooting City predictions for a rate increase, the Bank’s monetary policy committee (MPC) voted by a narrow majority of five to four to hold its critical base rate unchanged, with the governor, Andrew Bailey, casting the deciding vote." data-source="The Guardian" data-published="2026-12-17T13:03:21+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/business/2026/dec/17/bank-of-england-interest-rates-hold-uk-economy" target="_blank" rel="noopener">Bank of England leaves interest rates on hold at 4%</a>
+          <p class="summary">MPC vote wrongfoots City predictions of rise and underlines fears over strength of UK economyBusiness live – latest updatesThe Bank of England has kept interest rates on hold at 4%, underscoring concerns over the strength of the UK economy as households brace for higher winter energy bills fuelled by the conflict in the Middle East.In a decision wrongfooting City predictions for a rate increase, the Bank’s monetary policy committee (MPC) voted by a narrow majority of five to four to hold its critical base rate unchanged, with the governor, Andrew Bailey, casting the deciding vote.</p>
+          <span class="source"><a href="https://www.theguardian.com/business/2026/dec/17/bank-of-england-interest-rates-hold-uk-economy" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">17 Dec, 13:03</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Bank of England leaves interest rates on hold at 4%" data-url="https://www.theguardian.com/business/2026/dec/17/bank-of-england-interest-rates-hold-uk-economy">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.aljazeera.com/sports/2026/12/17/cas-throws-out-moroccos-appeal-over-senegal-afcon-title-decision?traffic_source=rss" data-title="CAS throws out Morocco’s appeal over Senegal AFCON title decision" data-summary="Morocco’s attempt to overturn a ruling that Senegal were the rightful winners of the 2025 African Cup of Nations has been thrown out by a Court of Arbitration for Sport (CAS) appeals panel. CAS said in a statement on Thursday that its Challenge Council had dismissed the Moroccan challenge by the Royal Moroccan Football Federation (FRMF)." data-source="Al Jazeera" data-published="2026-12-17T12:52:44+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.aljazeera.com/sports/2026/12/17/cas-throws-out-moroccos-appeal-over-senegal-afcon-title-decision?traffic_source=rss" target="_blank" rel="noopener">CAS throws out Morocco’s appeal over Senegal AFCON title decision</a>
+          <p class="summary">Morocco’s attempt to overturn a ruling that Senegal were the rightful winners of the 2025 African Cup of Nations has been thrown out by a Court of Arbitration for Sport (CAS) appeals panel. CAS said in a statement on Thursday that its Challenge Council had dismissed the Moroccan challenge by the Royal Moroccan Football Federation (FRMF).</p>
+          <span class="source"><a href="https://www.aljazeera.com/sports/2026/12/17/cas-throws-out-moroccos-appeal-over-senegal-afcon-title-decision?traffic_source=rss" target="_blank" rel="noopener">Al Jazeera</a> &middot; <span class="pubdate">17 Dec, 12:52</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="CAS throws out Morocco’s appeal over Senegal AFCON title decision" data-url="https://www.aljazeera.com/sports/2026/12/17/cas-throws-out-moroccos-appeal-over-senegal-afcon-title-decision?traffic_source=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/cqe8770kw60go?at_medium=RSS&amp;at_campaign=rss" data-title="TikTok fined €1.9bn and told to stop &#x27;addictive features&#x27;" data-summary="TikTok has been fined â¬1.91bn (Â£1.6bn) and told to remove &quot;addictive features&quot; such as infinite scroll on its platform in the European Union (EU). In handing down its biggest fine to date under its laws regulating tech companies, European Commission said the Chinese-owned company had failed to address risks relating to the harm of users. Henna Virkkunen, the one of the commissioners responsible for technology, said TikTok &quot;functions like a slot machine, that even minors can access 24/7&quot;." data-source="BBC News" data-published="2026-12-17T12:29:05+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/cqe8770kw60go?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">TikTok fined €1.9bn and told to stop &#x27;addictive features&#x27;</a>
+          <p class="summary">TikTok has been fined â¬1.91bn (Â£1.6bn) and told to remove &quot;addictive features&quot; such as infinite scroll on its platform in the European Union (EU). In handing down its biggest fine to date under its laws regulating tech companies, European Commission said the Chinese-owned company had failed to address risks relating to the harm of users. Henna Virkkunen, the one of the commissioners responsible for technology, said TikTok &quot;functions like a slot machine, that even minors can access 24/7&quot;.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/cqe8770kw60go?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">17 Dec, 12:29</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="TikTok fined €1.9bn and told to stop &#x27;addictive features&#x27;" data-url="https://www.bbc.co.uk/news/articles/cqe8770kw60go?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theguardian.com/world/live/2026/dec/17/ukraine-zelenskyy-brussels-europe-russia-eu-serbia-latest-news-updates" data-title="EU formalises 22nd sanctions package against Russia as Zelenskyy visits Brussels – Europe live" data-summary="Back to Ukraine , the EU has now formally adopted the 22nd package of sanctions against Russia , after completing previous stages – including technical and political agreements – as previously (repeatedly) covered on the blog. Just a reminder that the package includes a ban on Russian athletes representing their country at sporting events on EU soil and ⁠measures targeting cryptocurrency platforms in Kyrgyzstan used to circumvent sanctions." data-source="The Guardian" data-published="2026-12-17T12:54:07+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/world/live/2026/dec/17/ukraine-zelenskyy-brussels-europe-russia-eu-serbia-latest-news-updates" target="_blank" rel="noopener">EU formalises 22nd sanctions package against Russia as Zelenskyy visits Brussels – Europe live</a>
+          <p class="summary">Back to Ukraine , the EU has now formally adopted the 22nd package of sanctions against Russia , after completing previous stages – including technical and political agreements – as previously (repeatedly) covered on the blog. Just a reminder that the package includes a ban on Russian athletes representing their country at sporting events on EU soil and ⁠measures targeting cryptocurrency platforms in Kyrgyzstan used to circumvent sanctions.</p>
+          <span class="source"><a href="https://www.theguardian.com/world/live/2026/dec/17/ukraine-zelenskyy-brussels-europe-russia-eu-serbia-latest-news-updates" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">17 Dec, 12:54</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="EU formalises 22nd sanctions package against Russia as Zelenskyy visits Brussels – Europe live" data-url="https://www.theguardian.com/world/live/2026/dec/17/ukraine-zelenskyy-brussels-europe-russia-eu-serbia-latest-news-updates">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="health">
+        <h2>Health &amp; Fitness</h2>
+        <article class="story" data-id="https://www.sciencedaily.com/releases/2026/12/261214215242.htm" data-title="Fluctuating blood pressure may be more dangerous than previously thought" data-summary="Blood pressure readings that fluctuate significantly over time may reveal an important health risk that standard medical assessments often overlook. An analysis of more than 57,000 UK Biobank participants found that greater changes in blood pressure between medical visits were associated with an increased risk of death. Fluctuations in certain blood pressure measurements were also linked to a higher risk of stroke." data-source="ScienceDaily" data-published="2026-12-17T13:07:29+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.sciencedaily.com/releases/2026/12/261214215242.htm" target="_blank" rel="noopener">Fluctuating blood pressure may be more dangerous than previously thought</a>
+          <p class="summary">Blood pressure readings that fluctuate significantly over time may reveal an important health risk that standard medical assessments often overlook. An analysis of more than 57,000 UK Biobank participants found that greater changes in blood pressure between medical visits were associated with an increased risk of death. Fluctuations in certain blood pressure measurements were also linked to a higher risk of stroke.</p>
+          <span class="source"><a href="https://www.sciencedaily.com/releases/2026/12/261214215242.htm" target="_blank" rel="noopener">ScienceDaily</a> &middot; <span class="pubdate">17 Dec, 13:07</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Fluctuating blood pressure may be more dangerous than previously thought" data-url="https://www.sciencedaily.com/releases/2026/12/261214215242.htm">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.statnews.com/2026/12/17/mrna-cancer-vaccine-shows-efficacy-in-bladder-cancer-merck-moderna/?utm_campaign=rss" data-title="STAT+: mRNA cancer vaccine from Merck and Moderna shows sign of efficacy in bladder cancer" data-summary="Merck and Moderna said the mRNA cancer vaccine that posted strong Phase 3 results in melanoma has also shown preliminary efficacy against a form of bladder cancer." data-source="STAT News" data-published="2026-12-17T11:45:00+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.statnews.com/2026/12/17/mrna-cancer-vaccine-shows-efficacy-in-bladder-cancer-merck-moderna/?utm_campaign=rss" target="_blank" rel="noopener">STAT+: mRNA cancer vaccine from Merck and Moderna shows sign of efficacy in bladder cancer</a>
+          <p class="summary">Merck and Moderna said the mRNA cancer vaccine that posted strong Phase 3 results in melanoma has also shown preliminary efficacy against a form of bladder cancer.</p>
+          <span class="source"><a href="https://www.statnews.com/2026/12/17/mrna-cancer-vaccine-shows-efficacy-in-bladder-cancer-merck-moderna/?utm_campaign=rss" target="_blank" rel="noopener">STAT News</a> &middot; <span class="pubdate">17 Dec, 11:45</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="STAT+: mRNA cancer vaccine from Merck and Moderna shows sign of efficacy in bladder cancer" data-url="https://www.statnews.com/2026/12/17/mrna-cancer-vaccine-shows-efficacy-in-bladder-cancer-merck-moderna/?utm_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/c69w9zgpkq18o?at_medium=RSS&amp;at_campaign=rss" data-title="&#x27;Am I going to die?&#x27; boy, 9, asks mum after leukaemia diagnosis" data-summary="A fit and active nine-year-old boy asked his mum if he was going to die after being diagnosed with leukaemia just hours after visiting his GP. On 23 November, Ifan Williams, from Llanberis, Gwynedd, returned home from school with bruises believed to be from football. But the next morning, he woke up with a severely swollen eye. His mum took him to their GP, who was concerned about the bruising and referred him to hospital." data-source="BBC News" data-published="2026-12-17T07:25:12+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/c69w9zgpkq18o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">&#x27;Am I going to die?&#x27; boy, 9, asks mum after leukaemia diagnosis</a>
+          <p class="summary">A fit and active nine-year-old boy asked his mum if he was going to die after being diagnosed with leukaemia just hours after visiting his GP. On 23 November, Ifan Williams, from Llanberis, Gwynedd, returned home from school with bruises believed to be from football. But the next morning, he woke up with a severely swollen eye. His mum took him to their GP, who was concerned about the bruising and referred him to hospital.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/c69w9zgpkq18o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">17 Dec, 07:25</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="&#x27;Am I going to die?&#x27; boy, 9, asks mum after leukaemia diagnosis" data-url="https://www.bbc.co.uk/news/articles/c69w9zgpkq18o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.sciencedaily.com/releases/2026/12/261215075914.htm" data-title="Vitamin B3 offers unexpected hope for children with a deadly genetic disease" data-summary="Early treatment with vitamin B3 could help prevent life-threatening health complications in children with a rare genetic disorder that is often fatal, according to a new study. Led by researchers at the Murdoch Children&#x27;s Research Institute (MCRI) and the Luxembourg Centre for Systems Biomedicine (LCSB), the study provides important new insights into a condition known as NAXD deficiency." data-source="ScienceDaily" data-published="2026-12-17T12:58:10+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.sciencedaily.com/releases/2026/12/261215075914.htm" target="_blank" rel="noopener">Vitamin B3 offers unexpected hope for children with a deadly genetic disease</a>
+          <p class="summary">Early treatment with vitamin B3 could help prevent life-threatening health complications in children with a rare genetic disorder that is often fatal, according to a new study. Led by researchers at the Murdoch Children&#x27;s Research Institute (MCRI) and the Luxembourg Centre for Systems Biomedicine (LCSB), the study provides important new insights into a condition known as NAXD deficiency.</p>
+          <span class="source"><a href="https://www.sciencedaily.com/releases/2026/12/261215075914.htm" target="_blank" rel="noopener">ScienceDaily</a> &middot; <span class="pubdate">17 Dec, 12:58</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Vitamin B3 offers unexpected hope for children with a deadly genetic disease" data-url="https://www.sciencedaily.com/releases/2026/12/261215075914.htm">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="bcci">
+        <h2>BCCI</h2>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMiqgFBVV95cUxNYVFIWFotSllocTkyZkxCSHh0ZjgwcUJNVjU0UUtibGhpd0d4cDh4OUhLSDZJY0Z3a0pRbm41OXpHV0UwLXA5dEZpWVhseWFkWFA3Znd4V0xLY1huQjV6NWk5cXVGaEJRQ3g4ZkVCRHRyS3RYYlEtaUFOWjM3SE1WZW5kaUY4dWVwSV9oMUJfem1HTUdPMy1yM3BZLXBHenJxSmcxcEMxeGlzZw?oc=5" data-title="IND vs BAN: India Under-19s Women vs Bangladesh Under-19s Women, Semi-Final, 18 Dec 2026 | DP World Women’s U19 Asia Cup 2026/27 | Match Centre - BCCI" data-summary="IND vs BAN: India Under-19s Women vs Bangladesh Under-19s Women, Semi-Final, 18 Dec 2026 | DP World Women’s U19 Asia Cup 2026/27 | Match Centre BCCI" data-source="BCCI" data-published="2026-12-17T12:56:38+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMiqgFBVV95cUxNYVFIWFotSllocTkyZkxCSHh0ZjgwcUJNVjU0UUtibGhpd0d4cDh4OUhLSDZJY0Z3a0pRbm41OXpHV0UwLXA5dEZpWVhseWFkWFA3Znd4V0xLY1huQjV6NWk5cXVGaEJRQ3g4ZkVCRHRyS3RYYlEtaUFOWjM3SE1WZW5kaUY4dWVwSV9oMUJfem1HTUdPMy1yM3BZLXBHenJxSmcxcEMxeGlzZw?oc=5" target="_blank" rel="noopener">IND vs BAN: India Under-19s Women vs Bangladesh Under-19s Women, Semi-Final, 18 Dec 2026 | DP World Women’s U19 Asia Cup 2026/27 | Match Centre - BCCI</a>
+          <p class="summary">IND vs BAN: India Under-19s Women vs Bangladesh Under-19s Women, Semi-Final, 18 Dec 2026 | DP World Women’s U19 Asia Cup 2026/27 | Match Centre BCCI</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMiqgFBVV95cUxNYVFIWFotSllocTkyZkxCSHh0ZjgwcUJNVjU0UUtibGhpd0d4cDh4OUhLSDZJY0Z3a0pRbm41OXpHV0UwLXA5dEZpWVhseWFkWFA3Znd4V0xLY1huQjV6NWk5cXVGaEJRQ3g4ZkVCRHRyS3RYYlEtaUFOWjM3SE1WZW5kaUY4dWVwSV9oMUJfem1HTUdPMy1yM3BZLXBHenJxSmcxcEMxeGlzZw?oc=5" target="_blank" rel="noopener">BCCI</a> &middot; <span class="pubdate">17 Dec, 12:56</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="IND vs BAN: India Under-19s Women vs Bangladesh Under-19s Women, Semi-Final, 18 Dec 2026 | DP World Women’s U19 Asia Cup 2026/27 | Match Centre - BCCI" data-url="https://news.google.com/rss/articles/CBMiqgFBVV95cUxNYVFIWFotSllocTkyZkxCSHh0ZjgwcUJNVjU0UUtibGhpd0d4cDh4OUhLSDZJY0Z3a0pRbm41OXpHV0UwLXA5dEZpWVhseWFkWFA3Znd4V0xLY1huQjV6NWk5cXVGaEJRQ3g4ZkVCRHRyS3RYYlEtaUFOWjM3SE1WZW5kaUY4dWVwSV9oMUJfem1HTUdPMy1yM3BZLXBHenJxSmcxcEMxeGlzZw?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMizgFBVV95cUxNVm5CM2xEd1VGcWd2eXJSUTY4YnNteFZiQ3dweHlQYkVjajdRaVdmNkEtZTMxZVlwMldycVJVTmE3WGg0LUNzRWs5WU1tbWVhcV9iSDg5UlN1c0o2WHZGd0lfNERwRkFwY2ZNaEtTczhDdjhYRTRQNzcwbDE1LTR6dWtrV3ZCT01sbXV4WWVxVmRSWmJ4NTROUGI5N3YyWl9rbzk2VUFuUENnU3pOUHd1a0E5cmJnTmUyZlpvQmV6MndsTU9jbXpPY3hvMklkUdIB0wFBVV95cUxQRXlsa0JNU2ZqRi1zbERQNWRQWHNsaEhISVNZRXlWaTJhMHktU3JvZ1IxNjdlSHZ2Xy1aTGdnOXUyc3Z2YUdSYWJjR3g2YkR1QVJGb19iNU1Ic0ozRVVscm5tck45NERFMDBGNmdFeDAyQzQwT0dtd2k5UE00ZTA0cnNvYTRtQWxFMVlucl9HeGg0RVNSOHhubWJxNXd1aTI2Rms0M0ZGOGZ2MmRMNjJZbzFYZHBPVjgwbnIxeWY0WDVSWVhzdVBBamZxMjhMd1NqMWR3?oc=5" data-title="BCCI’s response to IPL withdrawals needs some tempering, writes Sharda Ugra | Cricket - Hindustan Times" data-summary="BCCI’s response to IPL withdrawals needs some tempering, writes Sharda Ugra | Cricket Hindustan Times" data-source="Hindustan Times" data-published="2026-12-17T12:51:21+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMizgFBVV95cUxNVm5CM2xEd1VGcWd2eXJSUTY4YnNteFZiQ3dweHlQYkVjajdRaVdmNkEtZTMxZVlwMldycVJVTmE3WGg0LUNzRWs5WU1tbWVhcV9iSDg5UlN1c0o2WHZGd0lfNERwRkFwY2ZNaEtTczhDdjhYRTRQNzcwbDE1LTR6dWtrV3ZCT01sbXV4WWVxVmRSWmJ4NTROUGI5N3YyWl9rbzk2VUFuUENnU3pOUHd1a0E5cmJnTmUyZlpvQmV6MndsTU9jbXpPY3hvMklkUdIB0wFBVV95cUxQRXlsa0JNU2ZqRi1zbERQNWRQWHNsaEhISVNZRXlWaTJhMHktU3JvZ1IxNjdlSHZ2Xy1aTGdnOXUyc3Z2YUdSYWJjR3g2YkR1QVJGb19iNU1Ic0ozRVVscm5tck45NERFMDBGNmdFeDAyQzQwT0dtd2k5UE00ZTA0cnNvYTRtQWxFMVlucl9HeGg0RVNSOHhubWJxNXd1aTI2Rms0M0ZGOGZ2MmRMNjJZbzFYZHBPVjgwbnIxeWY0WDVSWVhzdVBBamZxMjhMd1NqMWR3?oc=5" target="_blank" rel="noopener">BCCI’s response to IPL withdrawals needs some tempering, writes Sharda Ugra | Cricket - Hindustan Times</a>
+          <p class="summary">BCCI’s response to IPL withdrawals needs some tempering, writes Sharda Ugra | Cricket Hindustan Times</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMizgFBVV95cUxNVm5CM2xEd1VGcWd2eXJSUTY4YnNteFZiQ3dweHlQYkVjajdRaVdmNkEtZTMxZVlwMldycVJVTmE3WGg0LUNzRWs5WU1tbWVhcV9iSDg5UlN1c0o2WHZGd0lfNERwRkFwY2ZNaEtTczhDdjhYRTRQNzcwbDE1LTR6dWtrV3ZCT01sbXV4WWVxVmRSWmJ4NTROUGI5N3YyWl9rbzk2VUFuUENnU3pOUHd1a0E5cmJnTmUyZlpvQmV6MndsTU9jbXpPY3hvMklkUdIB0wFBVV95cUxQRXlsa0JNU2ZqRi1zbERQNWRQWHNsaEhISVNZRXlWaTJhMHktU3JvZ1IxNjdlSHZ2Xy1aTGdnOXUyc3Z2YUdSYWJjR3g2YkR1QVJGb19iNU1Ic0ozRVVscm5tck45NERFMDBGNmdFeDAyQzQwT0dtd2k5UE00ZTA0cnNvYTRtQWxFMVlucl9HeGg0RVNSOHhubWJxNXd1aTI2Rms0M0ZGOGZ2MmRMNjJZbzFYZHBPVjgwbnIxeWY0WDVSWVhzdVBBamZxMjhMd1NqMWR3?oc=5" target="_blank" rel="noopener">Hindustan Times</a> &middot; <span class="pubdate">17 Dec, 12:51</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="BCCI’s response to IPL withdrawals needs some tempering, writes Sharda Ugra | Cricket - Hindustan Times" data-url="https://news.google.com/rss/articles/CBMizgFBVV95cUxNVm5CM2xEd1VGcWd2eXJSUTY4YnNteFZiQ3dweHlQYkVjajdRaVdmNkEtZTMxZVlwMldycVJVTmE3WGg0LUNzRWs5WU1tbWVhcV9iSDg5UlN1c0o2WHZGd0lfNERwRkFwY2ZNaEtTczhDdjhYRTRQNzcwbDE1LTR6dWtrV3ZCT01sbXV4WWVxVmRSWmJ4NTROUGI5N3YyWl9rbzk2VUFuUENnU3pOUHd1a0E5cmJnTmUyZlpvQmV6MndsTU9jbXpPY3hvMklkUdIB0wFBVV95cUxQRXlsa0JNU2ZqRi1zbERQNWRQWHNsaEhISVNZRXlWaTJhMHktU3JvZ1IxNjdlSHZ2Xy1aTGdnOXUyc3Z2YUdSYWJjR3g2YkR1QVJGb19iNU1Ic0ozRVVscm5tck45NERFMDBGNmdFeDAyQzQwT0dtd2k5UE00ZTA0cnNvYTRtQWxFMVlucl9HeGg0RVNSOHhubWJxNXd1aTI2Rms0M0ZGOGZ2MmRMNjJZbzFYZHBPVjgwbnIxeWY0WDVSWVhzdVBBamZxMjhMd1NqMWR3?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMi_AFBVV95cUxOVkRrTVJVQ2loeG9Ub1F5SWprOGtXT0hqcFhqa0IyVjlZcEo2RUR6V3NDN29OcXlYRE5lLWFHMjlVbV85clMxVHRiZmtlMXhYekMzMzQzazk3NnB6QzNMc191Zi1LLWU5Smp3THhrREotc2tkSWdrT3EtUjNaV3NVZVN6NklwNWp3WnBmcTNXT3Nfcm5BSGdvT2tQU1ZZUkZOcmNsMmFkRldCZTFDTHZHRWJodHVyc1ZpU0hkaDdKNVgxNFA4S2xvNzkzbFN5LW1CV0pkV290c3JwOGNWWENpM2otMHRMMlZJUmpFUEpIeW1BOVlxZzhvRTdlVUTSAYICQVVfeXFMTjU0Q1lGWmNlZHZma2RDOVFxY0MxTE9aSTlPQi13amNNVHFNbFRUb3drUl9MOXBhLXNtQnJMSmRGVEg3NmFEMXZ1cl9yWUc2LUxsd3hLeE93dGpxWXNVQ0syNUlYV2VFQUt1b3FaRWk0MktfZGoxVEF5alpkMl9DSTBDRU03bXhrcjh3cTZsN3ltaFc4ZHlJX1ZBSk9SWThYNWNrNzF4SWFTdllsbHRvQWFGV3M4MXJ0WTdacVY1WVpYanZUZEhZZk1haXd1N0VuUTAyWGFjNG45dWxlaFRweXlmbnpfa2wwM19SR1JtS1lkLUlEbGY4Mm9CaS01QS1OeGNB?oc=5" data-title="Temba Bavuma backs Marco Jansen’s IPL exit amid BCCI ban warning, says it could be a sign of times to come - Livemint" data-summary="Temba Bavuma backs Marco Jansen’s IPL exit amid BCCI ban warning, says it could be a sign of times to come Livemint" data-source="Livemint" data-published="2026-12-17T12:25:56+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMi_AFBVV95cUxOVkRrTVJVQ2loeG9Ub1F5SWprOGtXT0hqcFhqa0IyVjlZcEo2RUR6V3NDN29OcXlYRE5lLWFHMjlVbV85clMxVHRiZmtlMXhYekMzMzQzazk3NnB6QzNMc191Zi1LLWU5Smp3THhrREotc2tkSWdrT3EtUjNaV3NVZVN6NklwNWp3WnBmcTNXT3Nfcm5BSGdvT2tQU1ZZUkZOcmNsMmFkRldCZTFDTHZHRWJodHVyc1ZpU0hkaDdKNVgxNFA4S2xvNzkzbFN5LW1CV0pkV290c3JwOGNWWENpM2otMHRMMlZJUmpFUEpIeW1BOVlxZzhvRTdlVUTSAYICQVVfeXFMTjU0Q1lGWmNlZHZma2RDOVFxY0MxTE9aSTlPQi13amNNVHFNbFRUb3drUl9MOXBhLXNtQnJMSmRGVEg3NmFEMXZ1cl9yWUc2LUxsd3hLeE93dGpxWXNVQ0syNUlYV2VFQUt1b3FaRWk0MktfZGoxVEF5alpkMl9DSTBDRU03bXhrcjh3cTZsN3ltaFc4ZHlJX1ZBSk9SWThYNWNrNzF4SWFTdllsbHRvQWFGV3M4MXJ0WTdacVY1WVpYanZUZEhZZk1haXd1N0VuUTAyWGFjNG45dWxlaFRweXlmbnpfa2wwM19SR1JtS1lkLUlEbGY4Mm9CaS01QS1OeGNB?oc=5" target="_blank" rel="noopener">Temba Bavuma backs Marco Jansen’s IPL exit amid BCCI ban warning, says it could be a sign of times to come - Livemint</a>
+          <p class="summary">Temba Bavuma backs Marco Jansen’s IPL exit amid BCCI ban warning, says it could be a sign of times to come Livemint</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMi_AFBVV95cUxOVkRrTVJVQ2loeG9Ub1F5SWprOGtXT0hqcFhqa0IyVjlZcEo2RUR6V3NDN29OcXlYRE5lLWFHMjlVbV85clMxVHRiZmtlMXhYekMzMzQzazk3NnB6QzNMc191Zi1LLWU5Smp3THhrREotc2tkSWdrT3EtUjNaV3NVZVN6NklwNWp3WnBmcTNXT3Nfcm5BSGdvT2tQU1ZZUkZOcmNsMmFkRldCZTFDTHZHRWJodHVyc1ZpU0hkaDdKNVgxNFA4S2xvNzkzbFN5LW1CV0pkV290c3JwOGNWWENpM2otMHRMMlZJUmpFUEpIeW1BOVlxZzhvRTdlVUTSAYICQVVfeXFMTjU0Q1lGWmNlZHZma2RDOVFxY0MxTE9aSTlPQi13amNNVHFNbFRUb3drUl9MOXBhLXNtQnJMSmRGVEg3NmFEMXZ1cl9yWUc2LUxsd3hLeE93dGpxWXNVQ0syNUlYV2VFQUt1b3FaRWk0MktfZGoxVEF5alpkMl9DSTBDRU03bXhrcjh3cTZsN3ltaFc4ZHlJX1ZBSk9SWThYNWNrNzF4SWFTdllsbHRvQWFGV3M4MXJ0WTdacVY1WVpYanZUZEhZZk1haXd1N0VuUTAyWGFjNG45dWxlaFRweXlmbnpfa2wwM19SR1JtS1lkLUlEbGY4Mm9CaS01QS1OeGNB?oc=5" target="_blank" rel="noopener">Livemint</a> &middot; <span class="pubdate">17 Dec, 12:25</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Temba Bavuma backs Marco Jansen’s IPL exit amid BCCI ban warning, says it could be a sign of times to come - Livemint" data-url="https://news.google.com/rss/articles/CBMi_AFBVV95cUxOVkRrTVJVQ2loeG9Ub1F5SWprOGtXT0hqcFhqa0IyVjlZcEo2RUR6V3NDN29OcXlYRE5lLWFHMjlVbV85clMxVHRiZmtlMXhYekMzMzQzazk3NnB6QzNMc191Zi1LLWU5Smp3THhrREotc2tkSWdrT3EtUjNaV3NVZVN6NklwNWp3WnBmcTNXT3Nfcm5BSGdvT2tQU1ZZUkZOcmNsMmFkRldCZTFDTHZHRWJodHVyc1ZpU0hkaDdKNVgxNFA4S2xvNzkzbFN5LW1CV0pkV290c3JwOGNWWENpM2otMHRMMlZJUmpFUEpIeW1BOVlxZzhvRTdlVUTSAYICQVVfeXFMTjU0Q1lGWmNlZHZma2RDOVFxY0MxTE9aSTlPQi13amNNVHFNbFRUb3drUl9MOXBhLXNtQnJMSmRGVEg3NmFEMXZ1cl9yWUc2LUxsd3hLeE93dGpxWXNVQ0syNUlYV2VFQUt1b3FaRWk0MktfZGoxVEF5alpkMl9DSTBDRU03bXhrcjh3cTZsN3ltaFc4ZHlJX1ZBSk9SWThYNWNrNzF4SWFTdllsbHRvQWFGV3M4MXJ0WTdacVY1WVpYanZUZEhZZk1haXd1N0VuUTAyWGFjNG45dWxlaFRweXlmbnpfa2wwM19SR1JtS1lkLUlEbGY4Mm9CaS01QS1OeGNB?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMi0AFBVV95cUxOZzlYanRwY09hTTNwVnprY045ZnhLQkt6R3UwYng4UEZ5a0ZBblJZeTBmZ1l2ZXVNNnc1bUJnTlRSNFkybXN6TlEwd1hfUEUzclhHZFdSQ2p5WEtBa2ROT0xtS1lfeTlVY1AyUURIbW9CdXB4N2pfelA3WGt6Z1hiSXhuejRKbXFzT3BfeTU3Q3RrbGxaSGp3OEotNjVCSUFuZ3habnJCQjdYbktyTlVmSlZlaFE4Tmpua2lmX1ZacjJ6d2FKbHlTTXdlWHk5YTE10gHWAUFVX3lxTE5hdHdGMlFMcFNGUC02VFJybDctT2dfNEE3a0pPY0dWY3lnUE90QWo5UDNxeVM5MjRNN3hUZFFnWlpEQVNqR2dEOFJiRmpXZHlxbjBvekpVNUxWaTJINUVjTm83dzVlVUc4QmpyVEVCd1lvcHBtM0RXbzllUFpkRFN4Vi12ZEhWYVFNTDdld09hM0xlOTMzYUFVTmJYN0xhaVI0MU1xU1J2MnVGT1Q3Nmo1SVVXZmhGQ21OczRiMGJrdVozUGpoWUtlTXQtN3hQUFBJbXVkLWc?oc=5" data-title="BCCI reacts to Nahid Rana’s landmark IPL deal, says &#x27;situation very pleasant&#x27; with BCB - Firstpost" data-summary="BCCI reacts to Nahid Rana’s landmark IPL deal, says &#x27;situation very pleasant&#x27; with BCB Firstpost" data-source="Firstpost" data-published="2026-12-17T12:11:57+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMi0AFBVV95cUxOZzlYanRwY09hTTNwVnprY045ZnhLQkt6R3UwYng4UEZ5a0ZBblJZeTBmZ1l2ZXVNNnc1bUJnTlRSNFkybXN6TlEwd1hfUEUzclhHZFdSQ2p5WEtBa2ROT0xtS1lfeTlVY1AyUURIbW9CdXB4N2pfelA3WGt6Z1hiSXhuejRKbXFzT3BfeTU3Q3RrbGxaSGp3OEotNjVCSUFuZ3habnJCQjdYbktyTlVmSlZlaFE4Tmpua2lmX1ZacjJ6d2FKbHlTTXdlWHk5YTE10gHWAUFVX3lxTE5hdHdGMlFMcFNGUC02VFJybDctT2dfNEE3a0pPY0dWY3lnUE90QWo5UDNxeVM5MjRNN3hUZFFnWlpEQVNqR2dEOFJiRmpXZHlxbjBvekpVNUxWaTJINUVjTm83dzVlVUc4QmpyVEVCd1lvcHBtM0RXbzllUFpkRFN4Vi12ZEhWYVFNTDdld09hM0xlOTMzYUFVTmJYN0xhaVI0MU1xU1J2MnVGT1Q3Nmo1SVVXZmhGQ21OczRiMGJrdVozUGpoWUtlTXQtN3hQUFBJbXVkLWc?oc=5" target="_blank" rel="noopener">BCCI reacts to Nahid Rana’s landmark IPL deal, says &#x27;situation very pleasant&#x27; with BCB - Firstpost</a>
+          <p class="summary">BCCI reacts to Nahid Rana’s landmark IPL deal, says &#x27;situation very pleasant&#x27; with BCB Firstpost</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMi0AFBVV95cUxOZzlYanRwY09hTTNwVnprY045ZnhLQkt6R3UwYng4UEZ5a0ZBblJZeTBmZ1l2ZXVNNnc1bUJnTlRSNFkybXN6TlEwd1hfUEUzclhHZFdSQ2p5WEtBa2ROT0xtS1lfeTlVY1AyUURIbW9CdXB4N2pfelA3WGt6Z1hiSXhuejRKbXFzT3BfeTU3Q3RrbGxaSGp3OEotNjVCSUFuZ3habnJCQjdYbktyTlVmSlZlaFE4Tmpua2lmX1ZacjJ6d2FKbHlTTXdlWHk5YTE10gHWAUFVX3lxTE5hdHdGMlFMcFNGUC02VFJybDctT2dfNEE3a0pPY0dWY3lnUE90QWo5UDNxeVM5MjRNN3hUZFFnWlpEQVNqR2dEOFJiRmpXZHlxbjBvekpVNUxWaTJINUVjTm83dzVlVUc4QmpyVEVCd1lvcHBtM0RXbzllUFpkRFN4Vi12ZEhWYVFNTDdld09hM0xlOTMzYUFVTmJYN0xhaVI0MU1xU1J2MnVGT1Q3Nmo1SVVXZmhGQ21OczRiMGJrdVozUGpoWUtlTXQtN3hQUFBJbXVkLWc?oc=5" target="_blank" rel="noopener">Firstpost</a> &middot; <span class="pubdate">17 Dec, 12:11</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="BCCI reacts to Nahid Rana’s landmark IPL deal, says &#x27;situation very pleasant&#x27; with BCB - Firstpost" data-url="https://news.google.com/rss/articles/CBMi0AFBVV95cUxOZzlYanRwY09hTTNwVnprY045ZnhLQkt6R3UwYng4UEZ5a0ZBblJZeTBmZ1l2ZXVNNnc1bUJnTlRSNFkybXN6TlEwd1hfUEUzclhHZFdSQ2p5WEtBa2ROT0xtS1lfeTlVY1AyUURIbW9CdXB4N2pfelA3WGt6Z1hiSXhuejRKbXFzT3BfeTU3Q3RrbGxaSGp3OEotNjVCSUFuZ3habnJCQjdYbktyTlVmSlZlaFE4Tmpua2lmX1ZacjJ6d2FKbHlTTXdlWHk5YTE10gHWAUFVX3lxTE5hdHdGMlFMcFNGUC02VFJybDctT2dfNEE3a0pPY0dWY3lnUE90QWo5UDNxeVM5MjRNN3hUZFFnWlpEQVNqR2dEOFJiRmpXZHlxbjBvekpVNUxWaTJINUVjTm83dzVlVUc4QmpyVEVCd1lvcHBtM0RXbzllUFpkRFN4Vi12ZEhWYVFNTDdld09hM0xlOTMzYUFVTmJYN0xhaVI0MU1xU1J2MnVGT1Q3Nmo1SVVXZmhGQ21OczRiMGJrdVozUGpoWUtlTXQtN3hQUFBJbXVkLWc?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="rajasthan_royals">
+        <h2>Rajasthan Royals</h2>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMi-wFBVV95cUxQMVlHT3NMV0IxQlZTQW1KV3RkV2JDSlMzaksweGhEUGlFV1VHMm5PWTNnMy1Va2VRdjRDclBWWDdRQlBoS0JiNGJzN1MtM3pMM1htRVFGQ1pCRTlxdmkwNmtBZjJpU1dtNDNrdUxMYjVTNlJSY3JVb1ZBNlB5cTVlalVwaHpYQ2ZHZjYtV0xHcWlPbjhXME5laW0wYy1EbG5oRHJYSFNHQ2NiT2hMWVgzM3JfaUIyUGYxSVUyNGdWMkdybWlaUGw2dkdjX3o0UDNzbXRERlM1dlJBZkFzSURyeUdqaUFLUVJCODdKd3dNejBMcE54Ml9zSHp0Z9IBggJBVV95cUxPelIxUEVpV0o2amFqSndJdGh0MEluWW5uRkt0T1JiU1VTQjFZQnd1N0JUR1JlV29SZmJCcFd6cm5sajZYVWhaa1FEcVpYRXBlUW5GMWpaakdBRWpXNGdqOHh0b0h4NS1pc1ZCWlJsYTNYYUVSVUNPQkZ3bDU5aERKbFZsQ0dBcVFKUFNqSWZqTk4yUUZqVXlreVdwQzZrbGpBc2x5cjNJN09HaFVLTkRmcFNRWUg3YnV3SnpQWkZ6QkE4c2xScXFSTVJIRElsWi1rVXdYa2EzT0otQ1pMLTFidXZRYzZ2UFZ0a2J4UHAxNWl4YjNoaUo3ajk0UEpUMlNyekE?oc=5" data-title="RR Probable Playing XII, IPL 2027: Squad composition, full list of players; Rajasthan Royals predicted line-up - Sportstar" data-summary="RR Probable Playing XII, IPL 2027: Squad composition, full list of players; Rajasthan Royals predicted line-up Sportstar" data-source="Sportstar" data-published="2026-12-17T12:57:10+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMi-wFBVV95cUxQMVlHT3NMV0IxQlZTQW1KV3RkV2JDSlMzaksweGhEUGlFV1VHMm5PWTNnMy1Va2VRdjRDclBWWDdRQlBoS0JiNGJzN1MtM3pMM1htRVFGQ1pCRTlxdmkwNmtBZjJpU1dtNDNrdUxMYjVTNlJSY3JVb1ZBNlB5cTVlalVwaHpYQ2ZHZjYtV0xHcWlPbjhXME5laW0wYy1EbG5oRHJYSFNHQ2NiT2hMWVgzM3JfaUIyUGYxSVUyNGdWMkdybWlaUGw2dkdjX3o0UDNzbXRERlM1dlJBZkFzSURyeUdqaUFLUVJCODdKd3dNejBMcE54Ml9zSHp0Z9IBggJBVV95cUxPelIxUEVpV0o2amFqSndJdGh0MEluWW5uRkt0T1JiU1VTQjFZQnd1N0JUR1JlV29SZmJCcFd6cm5sajZYVWhaa1FEcVpYRXBlUW5GMWpaakdBRWpXNGdqOHh0b0h4NS1pc1ZCWlJsYTNYYUVSVUNPQkZ3bDU5aERKbFZsQ0dBcVFKUFNqSWZqTk4yUUZqVXlreVdwQzZrbGpBc2x5cjNJN09HaFVLTkRmcFNRWUg3YnV3SnpQWkZ6QkE4c2xScXFSTVJIRElsWi1rVXdYa2EzT0otQ1pMLTFidXZRYzZ2UFZ0a2J4UHAxNWl4YjNoaUo3ajk0UEpUMlNyekE?oc=5" target="_blank" rel="noopener">RR Probable Playing XII, IPL 2027: Squad composition, full list of players; Rajasthan Royals predicted line-up - Sportstar</a>
+          <p class="summary">RR Probable Playing XII, IPL 2027: Squad composition, full list of players; Rajasthan Royals predicted line-up Sportstar</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMi-wFBVV95cUxQMVlHT3NMV0IxQlZTQW1KV3RkV2JDSlMzaksweGhEUGlFV1VHMm5PWTNnMy1Va2VRdjRDclBWWDdRQlBoS0JiNGJzN1MtM3pMM1htRVFGQ1pCRTlxdmkwNmtBZjJpU1dtNDNrdUxMYjVTNlJSY3JVb1ZBNlB5cTVlalVwaHpYQ2ZHZjYtV0xHcWlPbjhXME5laW0wYy1EbG5oRHJYSFNHQ2NiT2hMWVgzM3JfaUIyUGYxSVUyNGdWMkdybWlaUGw2dkdjX3o0UDNzbXRERlM1dlJBZkFzSURyeUdqaUFLUVJCODdKd3dNejBMcE54Ml9zSHp0Z9IBggJBVV95cUxPelIxUEVpV0o2amFqSndJdGh0MEluWW5uRkt0T1JiU1VTQjFZQnd1N0JUR1JlV29SZmJCcFd6cm5sajZYVWhaa1FEcVpYRXBlUW5GMWpaakdBRWpXNGdqOHh0b0h4NS1pc1ZCWlJsYTNYYUVSVUNPQkZ3bDU5aERKbFZsQ0dBcVFKUFNqSWZqTk4yUUZqVXlreVdwQzZrbGpBc2x5cjNJN09HaFVLTkRmcFNRWUg3YnV3SnpQWkZ6QkE4c2xScXFSTVJIRElsWi1rVXdYa2EzT0otQ1pMLTFidXZRYzZ2UFZ0a2J4UHAxNWl4YjNoaUo3ajk0UEpUMlNyekE?oc=5" target="_blank" rel="noopener">Sportstar</a> &middot; <span class="pubdate">17 Dec, 12:57</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="RR Probable Playing XII, IPL 2027: Squad composition, full list of players; Rajasthan Royals predicted line-up - Sportstar" data-url="https://news.google.com/rss/articles/CBMi-wFBVV95cUxQMVlHT3NMV0IxQlZTQW1KV3RkV2JDSlMzaksweGhEUGlFV1VHMm5PWTNnMy1Va2VRdjRDclBWWDdRQlBoS0JiNGJzN1MtM3pMM1htRVFGQ1pCRTlxdmkwNmtBZjJpU1dtNDNrdUxMYjVTNlJSY3JVb1ZBNlB5cTVlalVwaHpYQ2ZHZjYtV0xHcWlPbjhXME5laW0wYy1EbG5oRHJYSFNHQ2NiT2hMWVgzM3JfaUIyUGYxSVUyNGdWMkdybWlaUGw2dkdjX3o0UDNzbXRERlM1dlJBZkFzSURyeUdqaUFLUVJCODdKd3dNejBMcE54Ml9zSHp0Z9IBggJBVV95cUxPelIxUEVpV0o2amFqSndJdGh0MEluWW5uRkt0T1JiU1VTQjFZQnd1N0JUR1JlV29SZmJCcFd6cm5sajZYVWhaa1FEcVpYRXBlUW5GMWpaakdBRWpXNGdqOHh0b0h4NS1pc1ZCWlJsYTNYYUVSVUNPQkZ3bDU5aERKbFZsQ0dBcVFKUFNqSWZqTk4yUUZqVXlreVdwQzZrbGpBc2x5cjNJN09HaFVLTkRmcFNRWUg3YnV3SnpQWkZ6QkE4c2xScXFSTVJIRElsWi1rVXdYa2EzT0otQ1pMLTFidXZRYzZ2UFZ0a2J4UHAxNWl4YjNoaUo3ajk0UEpUMlNyekE?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMi2gFBVV95cUxNWmJZSlktY09XSHFUbUZRa2IwbUFlalhYU2JsVFkxVmx2SlhVcVdQVXFQc1VHQ3hRYnppaV9wLU1XNXZmLXJBenJ2bUxxbHpXbkwtNGJFc0tHbFRZUkFwWnBBSXVjeE5TNVNuSjV0YTZiNEJUUnN3Mmx5cXlLLU9kejdvQTBNXzdkUzVhamtpcDdaOUxZQ3pmck1jNGVJR2JLSVdXcjJkaDRIN0J2UHo4Z0xLR2tpT2xQUXhTS3E2eG81LWp3S3VMMmt4aVJMdExJbXEwb0gxMzhPZ9IB3wFBVV95cUxNdG5PN0ItcXJnejdwZ1p3V254eGRVajhNNjlfNy1UQTd5RHNFMzVVa3pmbU0xbnhXSDdRU2MwdUpGNGEtcVlMaU1yaXphYjRQZkpmTC0wekkyRzJPbXV3MEEtWE5FUWJEMFdudTFQVXJUa3Iyai1SdWtneUx4bUpyLWJXblhXVHRrT1RSQ0VIbWJRVFp2bThrc29qX0R5Z20yRFJwajJQZDdGbnlLSFFzQlNOZUtNZ1JSaE0zRVVac1E5QUxoSVpwWG9OcFVmWkQxMjJnWmlqZ29NME1PNlYw?oc=5" data-title="Pheku Super League: Rajasthan Royals take dig at PSL over poaching row - India Today" data-summary="Pheku Super League: Rajasthan Royals take dig at PSL over poaching row India Today" data-source="India Today" data-published="2026-12-17T12:36:37+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMi2gFBVV95cUxNWmJZSlktY09XSHFUbUZRa2IwbUFlalhYU2JsVFkxVmx2SlhVcVdQVXFQc1VHQ3hRYnppaV9wLU1XNXZmLXJBenJ2bUxxbHpXbkwtNGJFc0tHbFRZUkFwWnBBSXVjeE5TNVNuSjV0YTZiNEJUUnN3Mmx5cXlLLU9kejdvQTBNXzdkUzVhamtpcDdaOUxZQ3pmck1jNGVJR2JLSVdXcjJkaDRIN0J2UHo4Z0xLR2tpT2xQUXhTS3E2eG81LWp3S3VMMmt4aVJMdExJbXEwb0gxMzhPZ9IB3wFBVV95cUxNdG5PN0ItcXJnejdwZ1p3V254eGRVajhNNjlfNy1UQTd5RHNFMzVVa3pmbU0xbnhXSDdRU2MwdUpGNGEtcVlMaU1yaXphYjRQZkpmTC0wekkyRzJPbXV3MEEtWE5FUWJEMFdudTFQVXJUa3Iyai1SdWtneUx4bUpyLWJXblhXVHRrT1RSQ0VIbWJRVFp2bThrc29qX0R5Z20yRFJwajJQZDdGbnlLSFFzQlNOZUtNZ1JSaE0zRVVac1E5QUxoSVpwWG9OcFVmWkQxMjJnWmlqZ29NME1PNlYw?oc=5" target="_blank" rel="noopener">Pheku Super League: Rajasthan Royals take dig at PSL over poaching row - India Today</a>
+          <p class="summary">Pheku Super League: Rajasthan Royals take dig at PSL over poaching row India Today</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMi2gFBVV95cUxNWmJZSlktY09XSHFUbUZRa2IwbUFlalhYU2JsVFkxVmx2SlhVcVdQVXFQc1VHQ3hRYnppaV9wLU1XNXZmLXJBenJ2bUxxbHpXbkwtNGJFc0tHbFRZUkFwWnBBSXVjeE5TNVNuSjV0YTZiNEJUUnN3Mmx5cXlLLU9kejdvQTBNXzdkUzVhamtpcDdaOUxZQ3pmck1jNGVJR2JLSVdXcjJkaDRIN0J2UHo4Z0xLR2tpT2xQUXhTS3E2eG81LWp3S3VMMmt4aVJMdExJbXEwb0gxMzhPZ9IB3wFBVV95cUxNdG5PN0ItcXJnejdwZ1p3V254eGRVajhNNjlfNy1UQTd5RHNFMzVVa3pmbU0xbnhXSDdRU2MwdUpGNGEtcVlMaU1yaXphYjRQZkpmTC0wekkyRzJPbXV3MEEtWE5FUWJEMFdudTFQVXJUa3Iyai1SdWtneUx4bUpyLWJXblhXVHRrT1RSQ0VIbWJRVFp2bThrc29qX0R5Z20yRFJwajJQZDdGbnlLSFFzQlNOZUtNZ1JSaE0zRVVac1E5QUxoSVpwWG9OcFVmWkQxMjJnWmlqZ29NME1PNlYw?oc=5" target="_blank" rel="noopener">India Today</a> &middot; <span class="pubdate">17 Dec, 12:36</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Pheku Super League: Rajasthan Royals take dig at PSL over poaching row - India Today" data-url="https://news.google.com/rss/articles/CBMi2gFBVV95cUxNWmJZSlktY09XSHFUbUZRa2IwbUFlalhYU2JsVFkxVmx2SlhVcVdQVXFQc1VHQ3hRYnppaV9wLU1XNXZmLXJBenJ2bUxxbHpXbkwtNGJFc0tHbFRZUkFwWnBBSXVjeE5TNVNuSjV0YTZiNEJUUnN3Mmx5cXlLLU9kejdvQTBNXzdkUzVhamtpcDdaOUxZQ3pmck1jNGVJR2JLSVdXcjJkaDRIN0J2UHo4Z0xLR2tpT2xQUXhTS3E2eG81LWp3S3VMMmt4aVJMdExJbXEwb0gxMzhPZ9IB3wFBVV95cUxNdG5PN0ItcXJnejdwZ1p3V254eGRVajhNNjlfNy1UQTd5RHNFMzVVa3pmbU0xbnhXSDdRU2MwdUpGNGEtcVlMaU1yaXphYjRQZkpmTC0wekkyRzJPbXV3MEEtWE5FUWJEMFdudTFQVXJUa3Iyai1SdWtneUx4bUpyLWJXblhXVHRrT1RSQ0VIbWJRVFp2bThrc29qX0R5Z20yRFJwajJQZDdGbnlLSFFzQlNOZUtNZ1JSaE0zRVVac1E5QUxoSVpwWG9OcFVmWkQxMjJnWmlqZ29NME1PNlYw?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMivgFBVV95cUxPcldfMkVSbmRPOV9kcmFkQnBzWkhrYU8za3VidEltR2JCdDczV1MwS3pYVjJDckp3ak90RXlkSjh0NzFtVHJ1d19JMVI0ZlJ6Z3FCR2ZCdUZXNW5HLU1KYjFWTEVhLWtOR09neDloOHlOWDRIY2hfWHVwck1TNGJuVGZrSlFWUlVHOUlDbl9lOUdzTERKVDhsVUwxMnhoa0lSMGpCclgwUHVjcTRjT0ktUC1vbjJhNjZjaE1QenJB0gHGAUFVX3lxTE4ycWxpOGs1ZUlUbDhJYzBBbTBXcko2S0l5Vm40RlNpMWt4Wk1BbnFUWW5rSnA4Yy1SdlQwTUhEMjJuOFloU08xQmFZVTItYVpTUk84dmlMTExCaUxNdldTY2M1bVl1NjNvVVJrVG5NdXpEc3M0N2g2eFE5dUY1VlVVYUNYcFR1NHI3aGhWZFF2WldZMVRUX3FqanhzYXEtQkVXaUxfdnppRFBHRlp4UzEtUmVJSEJjbFJmNW5kWWx5UTF1aTNZZw?oc=5" data-title="Rajasthan Royals take dig at Pakistan Super League in viral edit - CricTracker" data-summary="Rajasthan Royals take dig at Pakistan Super League in viral edit CricTracker" data-source="CricTracker" data-published="2026-12-17T12:29:00+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMivgFBVV95cUxPcldfMkVSbmRPOV9kcmFkQnBzWkhrYU8za3VidEltR2JCdDczV1MwS3pYVjJDckp3ak90RXlkSjh0NzFtVHJ1d19JMVI0ZlJ6Z3FCR2ZCdUZXNW5HLU1KYjFWTEVhLWtOR09neDloOHlOWDRIY2hfWHVwck1TNGJuVGZrSlFWUlVHOUlDbl9lOUdzTERKVDhsVUwxMnhoa0lSMGpCclgwUHVjcTRjT0ktUC1vbjJhNjZjaE1QenJB0gHGAUFVX3lxTE4ycWxpOGs1ZUlUbDhJYzBBbTBXcko2S0l5Vm40RlNpMWt4Wk1BbnFUWW5rSnA4Yy1SdlQwTUhEMjJuOFloU08xQmFZVTItYVpTUk84dmlMTExCaUxNdldTY2M1bVl1NjNvVVJrVG5NdXpEc3M0N2g2eFE5dUY1VlVVYUNYcFR1NHI3aGhWZFF2WldZMVRUX3FqanhzYXEtQkVXaUxfdnppRFBHRlp4UzEtUmVJSEJjbFJmNW5kWWx5UTF1aTNZZw?oc=5" target="_blank" rel="noopener">Rajasthan Royals take dig at Pakistan Super League in viral edit - CricTracker</a>
+          <p class="summary">Rajasthan Royals take dig at Pakistan Super League in viral edit CricTracker</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxPcldfMkVSbmRPOV9kcmFkQnBzWkhrYU8za3VidEltR2JCdDczV1MwS3pYVjJDckp3ak90RXlkSjh0NzFtVHJ1d19JMVI0ZlJ6Z3FCR2ZCdUZXNW5HLU1KYjFWTEVhLWtOR09neDloOHlOWDRIY2hfWHVwck1TNGJuVGZrSlFWUlVHOUlDbl9lOUdzTERKVDhsVUwxMnhoa0lSMGpCclgwUHVjcTRjT0ktUC1vbjJhNjZjaE1QenJB0gHGAUFVX3lxTE4ycWxpOGs1ZUlUbDhJYzBBbTBXcko2S0l5Vm40RlNpMWt4Wk1BbnFUWW5rSnA4Yy1SdlQwTUhEMjJuOFloU08xQmFZVTItYVpTUk84dmlMTExCaUxNdldTY2M1bVl1NjNvVVJrVG5NdXpEc3M0N2g2eFE5dUY1VlVVYUNYcFR1NHI3aGhWZFF2WldZMVRUX3FqanhzYXEtQkVXaUxfdnppRFBHRlp4UzEtUmVJSEJjbFJmNW5kWWx5UTF1aTNZZw?oc=5" target="_blank" rel="noopener">CricTracker</a> &middot; <span class="pubdate">17 Dec, 12:29</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Rajasthan Royals take dig at Pakistan Super League in viral edit - CricTracker" data-url="https://news.google.com/rss/articles/CBMivgFBVV95cUxPcldfMkVSbmRPOV9kcmFkQnBzWkhrYU8za3VidEltR2JCdDczV1MwS3pYVjJDckp3ak90RXlkSjh0NzFtVHJ1d19JMVI0ZlJ6Z3FCR2ZCdUZXNW5HLU1KYjFWTEVhLWtOR09neDloOHlOWDRIY2hfWHVwck1TNGJuVGZrSlFWUlVHOUlDbl9lOUdzTERKVDhsVUwxMnhoa0lSMGpCclgwUHVjcTRjT0ktUC1vbjJhNjZjaE1QenJB0gHGAUFVX3lxTE4ycWxpOGs1ZUlUbDhJYzBBbTBXcko2S0l5Vm40RlNpMWt4Wk1BbnFUWW5rSnA4Yy1SdlQwTUhEMjJuOFloU08xQmFZVTItYVpTUk84dmlMTExCaUxNdldTY2M1bVl1NjNvVVJrVG5NdXpEc3M0N2g2eFE5dUY1VlVVYUNYcFR1NHI3aGhWZFF2WldZMVRUX3FqanhzYXEtQkVXaUxfdnppRFBHRlp4UzEtUmVJSEJjbFJmNW5kWWx5UTF1aTNZZw?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMiuwFBVV95cUxPUEQ0Z1lqUnRmNERtYU5rLXBDX1ZZcVFVY3FoblJEb3hnWl9OcGw2UkNZYWZ5b1YtaUNZQ2htdncwMFdNZENuOS1IaFNWT0NmY0xpUmxqV2pKS1Z1M1BoWXhycktMVG5VRlBIYjVjVmxnZENnSEhCMWg1Umh1VklGUWVzT2dQS3pWNEk0UkFFdkZ4S0gxRmpmMTkwblctNlI4NlhGa3RlSXpGd0FtM3F2WEtqVUZxanp1S25J0gHCAUFVX3lxTFBfLW1aODM3eWt4YWNVRUNOVU1SSEM2TFljNDBVSURRLUdXMmF6eHBteGNxeEZhcFlxRnRJNHlLa0hqa0RKU1JrMWd5ai1lRzRQS3N4OXZWWjFQWHp0ekhuQ0dwYmY5MEhUbEN5Q1RlMEVKTTZRbnY0YUVaQzRtZ3lkTTFKYTl2dENGRVI1Q185bTZndGNnQWF6dERnNVlLeVNOMVpSY2tBX2ZOQkh3YTUyQ3BKUlNORHJ4cWR0ZnVYTjRn?oc=5" data-title="Riyan Parag Announced Rajasthan Royals Captian in IPL 2027: Full Skipper List and Squad - Jagran Josh" data-summary="Riyan Parag Announced Rajasthan Royals Captian in IPL 2027: Full Skipper List and Squad Jagran Josh" data-source="Jagran Josh" data-published="2026-12-17T12:28:44+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMiuwFBVV95cUxPUEQ0Z1lqUnRmNERtYU5rLXBDX1ZZcVFVY3FoblJEb3hnWl9OcGw2UkNZYWZ5b1YtaUNZQ2htdncwMFdNZENuOS1IaFNWT0NmY0xpUmxqV2pKS1Z1M1BoWXhycktMVG5VRlBIYjVjVmxnZENnSEhCMWg1Umh1VklGUWVzT2dQS3pWNEk0UkFFdkZ4S0gxRmpmMTkwblctNlI4NlhGa3RlSXpGd0FtM3F2WEtqVUZxanp1S25J0gHCAUFVX3lxTFBfLW1aODM3eWt4YWNVRUNOVU1SSEM2TFljNDBVSURRLUdXMmF6eHBteGNxeEZhcFlxRnRJNHlLa0hqa0RKU1JrMWd5ai1lRzRQS3N4OXZWWjFQWHp0ekhuQ0dwYmY5MEhUbEN5Q1RlMEVKTTZRbnY0YUVaQzRtZ3lkTTFKYTl2dENGRVI1Q185bTZndGNnQWF6dERnNVlLeVNOMVpSY2tBX2ZOQkh3YTUyQ3BKUlNORHJ4cWR0ZnVYTjRn?oc=5" target="_blank" rel="noopener">Riyan Parag Announced Rajasthan Royals Captian in IPL 2027: Full Skipper List and Squad - Jagran Josh</a>
+          <p class="summary">Riyan Parag Announced Rajasthan Royals Captian in IPL 2027: Full Skipper List and Squad Jagran Josh</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMiuwFBVV95cUxPUEQ0Z1lqUnRmNERtYU5rLXBDX1ZZcVFVY3FoblJEb3hnWl9OcGw2UkNZYWZ5b1YtaUNZQ2htdncwMFdNZENuOS1IaFNWT0NmY0xpUmxqV2pKS1Z1M1BoWXhycktMVG5VRlBIYjVjVmxnZENnSEhCMWg1Umh1VklGUWVzT2dQS3pWNEk0UkFFdkZ4S0gxRmpmMTkwblctNlI4NlhGa3RlSXpGd0FtM3F2WEtqVUZxanp1S25J0gHCAUFVX3lxTFBfLW1aODM3eWt4YWNVRUNOVU1SSEM2TFljNDBVSURRLUdXMmF6eHBteGNxeEZhcFlxRnRJNHlLa0hqa0RKU1JrMWd5ai1lRzRQS3N4OXZWWjFQWHp0ekhuQ0dwYmY5MEhUbEN5Q1RlMEVKTTZRbnY0YUVaQzRtZ3lkTTFKYTl2dENGRVI1Q185bTZndGNnQWF6dERnNVlLeVNOMVpSY2tBX2ZOQkh3YTUyQ3BKUlNORHJ4cWR0ZnVYTjRn?oc=5" target="_blank" rel="noopener">Jagran Josh</a> &middot; <span class="pubdate">17 Dec, 12:28</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Riyan Parag Announced Rajasthan Royals Captian in IPL 2027: Full Skipper List and Squad - Jagran Josh" data-url="https://news.google.com/rss/articles/CBMiuwFBVV95cUxPUEQ0Z1lqUnRmNERtYU5rLXBDX1ZZcVFVY3FoblJEb3hnWl9OcGw2UkNZYWZ5b1YtaUNZQ2htdncwMFdNZENuOS1IaFNWT0NmY0xpUmxqV2pKS1Z1M1BoWXhycktMVG5VRlBIYjVjVmxnZENnSEhCMWg1Umh1VklGUWVzT2dQS3pWNEk0UkFFdkZ4S0gxRmpmMTkwblctNlI4NlhGa3RlSXpGd0FtM3F2WEtqVUZxanp1S25J0gHCAUFVX3lxTFBfLW1aODM3eWt4YWNVRUNOVU1SSEM2TFljNDBVSURRLUdXMmF6eHBteGNxeEZhcFlxRnRJNHlLa0hqa0RKU1JrMWd5ai1lRzRQS3N4OXZWWjFQWHp0ekhuQ0dwYmY5MEhUbEN5Q1RlMEVKTTZRbnY0YUVaQzRtZ3lkTTFKYTl2dENGRVI1Q185bTZndGNnQWF6dERnNVlLeVNOMVpSY2tBX2ZOQkh3YTUyQ3BKUlNORHJ4cWR0ZnVYTjRn?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="cricket">
+        <h2>Cricket</h2>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1567457.html?ex_cid=OTC-RSS" data-title="South Africa hit back after Duckett-Gay put on 173 stand" data-summary="Anrich Nortje and Simon Harmer chip out openers but debutant Asa Tribe helps steady innings" data-source="ESPNcricinfo" data-published="2026-12-17T13:02:32+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1567457.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">South Africa hit back after Duckett-Gay put on 173 stand</a>
+          <p class="summary">Anrich Nortje and Simon Harmer chip out openers but debutant Asa Tribe helps steady innings</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1567457.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">17 Dec, 13:02</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="South Africa hit back after Duckett-Gay put on 173 stand" data-url="https://www.cricinfo.com/ci/content/story/1567457.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1567453.html?ex_cid=OTC-RSS" data-title="Mark Alleyne departs as Gloucestershire head coach" data-summary="Former captain oversaw 2024 Blast success but club claimed Championship wooden spoon this year" data-source="ESPNcricinfo" data-published="2026-12-17T10:20:55+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1567453.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Mark Alleyne departs as Gloucestershire head coach</a>
+          <p class="summary">Former captain oversaw 2024 Blast success but club claimed Championship wooden spoon this year</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1567453.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">17 Dec, 10:20</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Mark Alleyne departs as Gloucestershire head coach" data-url="https://www.cricinfo.com/ci/content/story/1567453.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1567400.html?ex_cid=OTC-RSS" data-title="Starc brings Australia back after Latham and Conway hit fifties" data-summary="Tom Latham scored 82 and Devon Conway 61 as New Zealand dominated the early exchanges in the Adelaide Test before Australia clawed back" data-source="ESPNcricinfo" data-published="2026-12-17T08:36:38+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1567400.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Starc brings Australia back after Latham and Conway hit fifties</a>
+          <p class="summary">Tom Latham scored 82 and Devon Conway 61 as New Zealand dominated the early exchanges in the Adelaide Test before Australia clawed back</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1567400.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">17 Dec, 08:36</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Starc brings Australia back after Latham and Conway hit fifties" data-url="https://www.cricinfo.com/ci/content/story/1567400.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1567431.html?ex_cid=OTC-RSS" data-title="Tribe makes Test debut at Wanderers as Smith is ruled out with illness" data-summary="More upheaval in England squad as 22-year-old makes last-minute debut" data-source="ESPNcricinfo" data-published="2026-12-17T08:25:26+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1567431.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Tribe makes Test debut at Wanderers as Smith is ruled out with illness</a>
+          <p class="summary">More upheaval in England squad as 22-year-old makes last-minute debut</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1567431.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">17 Dec, 08:25</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Tribe makes Test debut at Wanderers as Smith is ruled out with illness" data-url="https://www.cricinfo.com/ci/content/story/1567431.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="sport">
+        <h2>Sport</h2>
+        <article class="story" data-id="https://www.bbc.co.uk/sport/football/articles/cq4gnnez1928o?at_medium=RSS&amp;at_campaign=rss" data-title="England&#x27;s World Cup group stage TV picks revealed" data-summary="The BBC will show England&#x27;s final two group-stage matches at next summer&#x27;s Women&#x27;s World Cup in Brazil. The Lionesses, who lost to Spain in the 2023 World Cup final, will feature on the BBC against Colombia on 30 June (22:00 BST) followed by Denmark on 5 July (20:00). England&#x27;s opening group game against Morocco on 25 June (20:00) will be shown on ITV. Every match of the 32-team tournament, which runs from 24 June to 25 July next year, will be shown on either BBC or ITV." data-source="BBC News" data-published="2026-12-17T13:00:10+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/sport/football/articles/cq4gnnez1928o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">England&#x27;s World Cup group stage TV picks revealed</a>
+          <p class="summary">The BBC will show England&#x27;s final two group-stage matches at next summer&#x27;s Women&#x27;s World Cup in Brazil. The Lionesses, who lost to Spain in the 2023 World Cup final, will feature on the BBC against Colombia on 30 June (22:00 BST) followed by Denmark on 5 July (20:00). England&#x27;s opening group game against Morocco on 25 June (20:00) will be shown on ITV. Every match of the 32-team tournament, which runs from 24 June to 25 July next year, will be shown on either BBC or ITV.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/sport/football/articles/cq4gnnez1928o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">17 Dec, 13:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="England&#x27;s World Cup group stage TV picks revealed" data-url="https://www.bbc.co.uk/sport/football/articles/cq4gnnez1928o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.skysports.com/football/news/12040/13624521/were-liverpool-too-quick-moving-andy-robertson-on-with-milos-kerkez-still-struggling-to-convince-at-anfield" data-title="Should Liverpool have kept Robertson with Kerkez still struggling?" data-summary="Andy Robertson is back at Anfield for just the second time since leaving Liverpool last summer when Tottenham Hotspur visit the Reds on SNF ; watch Liverpool vs Spurs on Sky Sports Premier League &amp; Main Event from 5pm on Saturday; kick-off 5.30pm Senior Football Journalist @Richiereds1976 Andy Robertson&#x27;s return to Anfield with Tottenham Hotspur on Saturday may only reinforce the nagging feeling that Liverpool made a mistake in offloading the experienced left-back last summer." data-source="Sky Sports" data-published="2026-12-17T13:00:00+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.skysports.com/football/news/12040/13624521/were-liverpool-too-quick-moving-andy-robertson-on-with-milos-kerkez-still-struggling-to-convince-at-anfield" target="_blank" rel="noopener">Should Liverpool have kept Robertson with Kerkez still struggling?</a>
+          <p class="summary">Andy Robertson is back at Anfield for just the second time since leaving Liverpool last summer when Tottenham Hotspur visit the Reds on SNF ; watch Liverpool vs Spurs on Sky Sports Premier League &amp; Main Event from 5pm on Saturday; kick-off 5.30pm Senior Football Journalist @Richiereds1976 Andy Robertson&#x27;s return to Anfield with Tottenham Hotspur on Saturday may only reinforce the nagging feeling that Liverpool made a mistake in offloading the experienced left-back last summer.</p>
+          <span class="source"><a href="https://www.skysports.com/football/news/12040/13624521/were-liverpool-too-quick-moving-andy-robertson-on-with-milos-kerkez-still-struggling-to-convince-at-anfield" target="_blank" rel="noopener">Sky Sports</a> &middot; <span class="pubdate">17 Dec, 13:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Should Liverpool have kept Robertson with Kerkez still struggling?" data-url="https://www.skysports.com/football/news/12040/13624521/were-liverpool-too-quick-moving-andy-robertson-on-with-milos-kerkez-still-struggling-to-convince-at-anfield">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/sport/formula1/articles/cq1433epmm2zo?at_medium=RSS&amp;at_campaign=rss" data-title="Ferrari want &#x27;confident humility&#x27; from new team boss" data-summary="Ferrari are looking for &quot;confident humility&quot; from their new team principal, says chief executive officer Benedetto Vigna. Ferrari announced on Monday that Frederic Vasseur had resigned from the role, and Vigna has taken over the leadership of the F1 team until a new team boss is found. Vigna said: &quot;We don&#x27;t need big names, we need leadership. &quot;For me, leadership skills come from two things, what I call the will to progress and confident humility." data-source="BBC News" data-published="2026-12-17T11:55:07+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/sport/formula1/articles/cq1433epmm2zo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Ferrari want &#x27;confident humility&#x27; from new team boss</a>
+          <p class="summary">Ferrari are looking for &quot;confident humility&quot; from their new team principal, says chief executive officer Benedetto Vigna. Ferrari announced on Monday that Frederic Vasseur had resigned from the role, and Vigna has taken over the leadership of the F1 team until a new team boss is found. Vigna said: &quot;We don&#x27;t need big names, we need leadership. &quot;For me, leadership skills come from two things, what I call the will to progress and confident humility.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/sport/formula1/articles/cq1433epmm2zo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">17 Dec, 11:55</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Ferrari want &#x27;confident humility&#x27; from new team boss" data-url="https://www.bbc.co.uk/sport/formula1/articles/cq1433epmm2zo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.skysports.com/football/news/12040/13623727/sydie-peck-interview-it-still-hurts-sheffield-united-midfielder-determined-to-make-up-for-play-off-final-defeat" data-title="&#x27;It still hurts&#x27; - Peck determined to lead Sheff Utd to PL after Wembley heartache" data-summary="Sydie Peck tells Sky Sports about adding goals to his game, Sheffield United being home and still feeling the sting of that Championship play-off final defeat; watch West Brom vs Sheffield United live on Sky Sports Football from 7.30pm on Friday night; kick-off 8pm Please use Chrome browser for a more accessible video player On a personal level, it was undoubtedly the crowning night of Sydie Peck&#x27;s career so far. A hat-trick, in just 19 first-half minutes, as Sheffield United won 3-2 at Preston." data-source="Sky Sports" data-published="2026-12-17T12:00:00+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.skysports.com/football/news/12040/13623727/sydie-peck-interview-it-still-hurts-sheffield-united-midfielder-determined-to-make-up-for-play-off-final-defeat" target="_blank" rel="noopener">&#x27;It still hurts&#x27; - Peck determined to lead Sheff Utd to PL after Wembley heartache</a>
+          <p class="summary">Sydie Peck tells Sky Sports about adding goals to his game, Sheffield United being home and still feeling the sting of that Championship play-off final defeat; watch West Brom vs Sheffield United live on Sky Sports Football from 7.30pm on Friday night; kick-off 8pm Please use Chrome browser for a more accessible video player On a personal level, it was undoubtedly the crowning night of Sydie Peck&#x27;s career so far. A hat-trick, in just 19 first-half minutes, as Sheffield United won 3-2 at Preston.</p>
+          <span class="source"><a href="https://www.skysports.com/football/news/12040/13623727/sydie-peck-interview-it-still-hurts-sheffield-united-midfielder-determined-to-make-up-for-play-off-final-defeat" target="_blank" rel="noopener">Sky Sports</a> &middot; <span class="pubdate">17 Dec, 12:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="&#x27;It still hurts&#x27; - Peck determined to lead Sheff Utd to PL after Wembley heartache" data-url="https://www.skysports.com/football/news/12040/13623727/sydie-peck-interview-it-still-hurts-sheffield-united-midfielder-determined-to-make-up-for-play-off-final-defeat">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="india">
+        <h2>India News</h2>
+        <article class="story" data-id="https://www.hindustantimes.com/india-news/india-sees-our-approach-to-peace-is-consistent-reasonable-zelensky-on-meeting-pm-modi-101797509943162.html" data-title="‘India sees our approach to peace is consistent, reasonable’: Zelensky on meeting PM Modi" data-summary="Follow the latest breaking news, major developments and agenda-setting stories from India and around the world with the newsdesk at Hindustan Times. Operating round the clock, the desk brings together experienced editors, reporters and correspondents to deliver fast, accurate and contextual reporting across subjects that influence public policy, governance, business, society and international affairs." data-source="Hindustan Times" data-published="2026-12-17T12:59:28+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://www.hindustantimes.com/india-news/india-sees-our-approach-to-peace-is-consistent-reasonable-zelensky-on-meeting-pm-modi-101797509943162.html" target="_blank" rel="noopener">‘India sees our approach to peace is consistent, reasonable’: Zelensky on meeting PM Modi</a>
+          <p class="summary">Follow the latest breaking news, major developments and agenda-setting stories from India and around the world with the newsdesk at Hindustan Times. Operating round the clock, the desk brings together experienced editors, reporters and correspondents to deliver fast, accurate and contextual reporting across subjects that influence public policy, governance, business, society and international affairs.</p>
+          <span class="source"><a href="https://www.hindustantimes.com/india-news/india-sees-our-approach-to-peace-is-consistent-reasonable-zelensky-on-meeting-pm-modi-101797509943162.html" target="_blank" rel="noopener">Hindustan Times</a> &middot; <span class="pubdate">17 Dec, 12:59</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="‘India sees our approach to peace is consistent, reasonable’: Zelensky on meeting PM Modi" data-url="https://www.hindustantimes.com/india-news/india-sees-our-approach-to-peace-is-consistent-reasonable-zelensky-on-meeting-pm-modi-101797509943162.html">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://timesofindia.indiatimes.com/world/us/i-strongly-disagree-us-senator-tom-cotton-breaks-with-trump-over-epstein-files-veto-urges-congress-to-override/articleshow/136822247.cms" data-title="‘I strongly disagree’: Tom Cotton urges Congress to override Trump’s Epstein files veto" data-summary="" data-source="Times of India" data-published="2026-12-17T12:52:36+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://timesofindia.indiatimes.com/world/us/i-strongly-disagree-us-senator-tom-cotton-breaks-with-trump-over-epstein-files-veto-urges-congress-to-override/articleshow/136822247.cms" target="_blank" rel="noopener">‘I strongly disagree’: Tom Cotton urges Congress to override Trump’s Epstein files veto</a>
+          <p class="summary"></p>
+          <span class="source"><a href="https://timesofindia.indiatimes.com/world/us/i-strongly-disagree-us-senator-tom-cotton-breaks-with-trump-over-epstein-files-veto-urges-congress-to-override/articleshow/136822247.cms" target="_blank" rel="noopener">Times of India</a> &middot; <span class="pubdate">17 Dec, 12:52</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="‘I strongly disagree’: Tom Cotton urges Congress to override Trump’s Epstein files veto" data-url="https://timesofindia.indiatimes.com/world/us/i-strongly-disagree-us-senator-tom-cotton-breaks-with-trump-over-epstein-files-veto-urges-congress-to-override/articleshow/136822247.cms">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/c61wrrqwve1do?at_medium=RSS&amp;at_campaign=rss" data-title="India and EU sign &#x27;mother of all deals&#x27; as Trump reshapes global trade" data-summary="India and the European Union have finally sealed a trade agreement nearly two decades in the making, capping an extraordinary week of trade diplomacy for a country that was once regarded as one of the world&#x27;s most reluctant champions of free trade." data-source="BBC News" data-published="2026-12-17T06:22:05+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/c61wrrqwve1do?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">India and EU sign &#x27;mother of all deals&#x27; as Trump reshapes global trade</a>
+          <p class="summary">India and the European Union have finally sealed a trade agreement nearly two decades in the making, capping an extraordinary week of trade diplomacy for a country that was once regarded as one of the world&#x27;s most reluctant champions of free trade.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/c61wrrqwve1do?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">17 Dec, 06:22</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="India and EU sign &#x27;mother of all deals&#x27; as Trump reshapes global trade" data-url="https://www.bbc.co.uk/news/articles/c61wrrqwve1do?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.hindustantimes.com/india-news/21km-in-90-hours-toxic-gases-high-temp-debris-in-dark-mine-slowing-down-rescue-ops-101797511562889.html" data-title="2.1km in 90 hours: Toxic gases, high temp, debris in dark mine slowing down rescue ops" data-summary="ECL officials said that rescue operations started around 9:30pm on Sunday when the first team entered the mine. Till 3pm on Thursday rescue teams could reach only till the 57th pillar" data-source="Hindustan Times" data-published="2026-12-17T12:46:02+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://www.hindustantimes.com/india-news/21km-in-90-hours-toxic-gases-high-temp-debris-in-dark-mine-slowing-down-rescue-ops-101797511562889.html" target="_blank" rel="noopener">2.1km in 90 hours: Toxic gases, high temp, debris in dark mine slowing down rescue ops</a>
+          <p class="summary">ECL officials said that rescue operations started around 9:30pm on Sunday when the first team entered the mine. Till 3pm on Thursday rescue teams could reach only till the 57th pillar</p>
+          <span class="source"><a href="https://www.hindustantimes.com/india-news/21km-in-90-hours-toxic-gases-high-temp-debris-in-dark-mine-slowing-down-rescue-ops-101797511562889.html" target="_blank" rel="noopener">Hindustan Times</a> &middot; <span class="pubdate">17 Dec, 12:46</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="2.1km in 90 hours: Toxic gases, high temp, debris in dark mine slowing down rescue ops" data-url="https://www.hindustantimes.com/india-news/21km-in-90-hours-toxic-gases-high-temp-debris-in-dark-mine-slowing-down-rescue-ops-101797511562889.html">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+  </main>
+  <div id="bookmarks-view" hidden></div>
+  <footer>Built automatically from live RSS feeds &mdash; no AI-generated content.</footer>
+  <script>
+    (function () {
+      var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.section'));
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach(function (c) { c.classList.remove('active'); });
+          chip.classList.add('active');
+          var topic = chip.getAttribute('data-topic');
+          sections.forEach(function (s) {
+            s.hidden = topic !== 'all' && s.getAttribute('data-topic') !== topic;
+          });
+        });
+      });
+
+      if (navigator.share) {
+        Array.prototype.slice.call(document.querySelectorAll('.share-btn')).forEach(function (btn) {
+          btn.hidden = false;
+          btn.addEventListener('click', function () {
+            navigator.share({
+              title: btn.getAttribute('data-title'),
+              url: btn.getAttribute('data-url')
+            }).catch(function () {});
+          });
+        });
+      }
+
+      // Dark mode - persisted, applied before paint on every future load by
+      // the small script at the top of <head>; this handler just flips it.
+      var themeToggle = document.getElementById('theme-toggle');
+      function refreshThemeLabel() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeToggle.textContent = isDark ? '☀️ Light mode' : '🌙 Dark mode';
+      }
+      refreshThemeLabel();
+      themeToggle.addEventListener('click', function () {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          try { localStorage.setItem('manojTheme', 'light'); } catch (e) {}
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          try { localStorage.setItem('manojTheme', 'dark'); } catch (e) {}
+        }
+        refreshThemeLabel();
+      });
+
+      // Bookmarks - stores each bookmarked story's full content (not just
+      // its link), because tomorrow's rebuild removes the story from this
+      // page entirely; only localStorage will still have it. Shared across
+      // every page on this site (today's edition, any archive date) since
+      // localStorage is per-origin, not per-page.
+      var BOOKMARK_KEY = 'manojBookmarks';
+
+      function getBookmarks() {
+        try { return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '[]'); }
+        catch (e) { return []; }
+      }
+      function saveBookmarks(list) {
+        try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+      function updateBookmarksCount() {
+        var el = document.getElementById('bookmarks-count');
+        if (el) el.textContent = getBookmarks().length;
+      }
+      function syncBookmarkButtons() {
+        var bookmarks = getBookmarks();
+        Array.prototype.slice.call(document.querySelectorAll('.story')).forEach(function (story) {
+          var id = story.getAttribute('data-id');
+          var btn = story.querySelector('.bookmark-btn');
+          if (!btn) return;
+          var bookmarked = bookmarks.some(function (b) { return b.id === id; });
+          btn.classList.toggle('active', bookmarked);
+          btn.innerHTML = bookmarked ? '★ Bookmarked' : '☆ Bookmark';
+        });
+        updateBookmarksCount();
+      }
+      function toggleBookmark(story) {
+        var id = story.getAttribute('data-id');
+        var bookmarks = getBookmarks();
+        var idx = -1;
+        for (var i = 0; i < bookmarks.length; i++) {
+          if (bookmarks[i].id === id) { idx = i; break; }
+        }
+        if (idx >= 0) {
+          bookmarks.splice(idx, 1);
+        } else {
+          bookmarks.unshift({
+            id: id,
+            title: story.getAttribute('data-title'),
+            summary: story.getAttribute('data-summary'),
+            source: story.getAttribute('data-source'),
+            published: story.getAttribute('data-published'),
+            section: story.getAttribute('data-section'),
+            paywalled: story.getAttribute('data-paywalled') === 'true'
+          });
+        }
+        saveBookmarks(bookmarks);
+        syncBookmarkButtons();
+        if (!bookmarksView.hidden) renderBookmarksView();
+      }
+      Array.prototype.slice.call(document.querySelectorAll('.bookmark-btn')).forEach(function (btn) {
+        btn.addEventListener('click', function () { toggleBookmark(btn.closest('.story')); });
+      });
+      syncBookmarkButtons();
+
+      function escapeHtml(s) {
+        var div = document.createElement('div');
+        div.textContent = s || '';
+        return div.innerHTML;
+      }
+      function renderBookmarksView() {
+        var bookmarks = getBookmarks();
+        if (!bookmarks.length) {
+          bookmarksView.innerHTML = '<p class="bookmarks-empty">No bookmarks yet &mdash; tap Bookmark on any story to save it here, even after it drops off the daily page.</p>';
+          return;
+        }
+        bookmarksView.innerHTML = bookmarks.map(function (b) {
+          var paywallHtml = b.paywalled ? '<span class="paywall">🔒 May require a subscription</span>' : '';
+          var pub = '';
+          try {
+            pub = new Date(b.published).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+          } catch (e) {}
+          return '<article class="story">' +
+            '<span class="pick-topic">' + escapeHtml(b.section) + '</span>' +
+            '<a class="headline" href="' + escapeHtml(b.id) + '" target="_blank" rel="noopener">' + escapeHtml(b.title) + '</a>' +
+            '<p class="summary">' + escapeHtml(b.summary) + '</p>' +
+            '<span class="source">' + escapeHtml(b.source) + (pub ? ' &middot; <span class="pubdate">' + escapeHtml(pub) + '</span>' : '') + '</span>' +
+            paywallHtml +
+            '<button type="button" class="bookmark-btn active" data-bookmark-id="' + escapeHtml(b.id) + '">★ Remove bookmark</button>' +
+            '</article>';
+        }).join('');
+        Array.prototype.slice.call(bookmarksView.querySelectorAll('.bookmark-btn')).forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-bookmark-id');
+            saveBookmarks(getBookmarks().filter(function (b) { return b.id !== id; }));
+            syncBookmarkButtons();
+            renderBookmarksView();
+          });
+        });
+      }
+
+      var bookmarksToggle = document.getElementById('bookmarks-toggle');
+      var bookmarksView = document.getElementById('bookmarks-view');
+      var mainEl = document.querySelector('main');
+      var filterBarEl = document.querySelector('.filter-bar');
+      var topPicksEl = document.querySelector('.top-picks');
+      var introEl = document.querySelector('.intro');
+      bookmarksToggle.addEventListener('click', function () {
+        var showingBookmarks = !bookmarksView.hidden;
+        bookmarksView.hidden = showingBookmarks;
+        mainEl.hidden = !showingBookmarks;
+        if (filterBarEl) filterBarEl.hidden = !showingBookmarks;
+        if (topPicksEl) topPicksEl.hidden = !showingBookmarks;
+        if (introEl) introEl.hidden = !showingBookmarks;
+        bookmarksToggle.classList.toggle('active', !showingBookmarks);
+        if (!showingBookmarks) renderBookmarksView();
+      });
+    })();
+  </script>
+</body>
+</html>
