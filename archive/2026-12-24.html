@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>
+  // Applied before first paint so switching to dark mode once never causes
+  // a flash of the light theme on every later page load.
+  (function () {
+    try {
+      if (localStorage.getItem('manojTheme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manoj's Daily Briefing — Thursday, 24 December 2026</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.png" type="image/png">
+<link rel="apple-touch-icon" href="../icon.png">
+<meta name="theme-color" content="#1a2a4a">
+<style>
+  :root {
+    --navy: #1a2a4a;
+    --accent: #1a2a4a;
+    --cream: #f4f4f2;
+    --card-bg: #ffffff;
+    --text: #1a1a1a;
+    --muted: #767676;
+    --source: #999999;
+    --rule: #d8d4c8;
+    --paywall-bg: #fff4e6;
+    --paywall-text: #92400e;
+    --paywall-border: #f0d2a6;
+  }
+  [data-theme="dark"] {
+    --navy: #24406e;
+    --accent: #8fb0e8;
+    --cream: #14181f;
+    --card-bg: #1f2530;
+    --text: #e8e8e6;
+    --muted: #a8a8a8;
+    --source: #8a8a8a;
+    --rule: #333844;
+    --paywall-bg: #3a2c14;
+    --paywall-text: #f0c987;
+    --paywall-border: #5a4520;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--text);
+  }
+  .masthead {
+    background: var(--navy);
+    padding: 32px 20px;
+    text-align: center;
+  }
+  .masthead h1 {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+  .masthead .date {
+    display: block;
+    margin-top: 8px;
+    color: #c9d2e3;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .masthead-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .masthead-controls select,
+  .masthead-controls button {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #3a4a6a;
+    background: #22345c;
+    color: #fff;
+    cursor: pointer;
+  }
+  .bookmarks-toggle.active {
+    background: #e9b949;
+    border-color: #e9b949;
+    color: #1a2a4a;
+  }
+  #bookmarks-view {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px 20px 60px;
+  }
+  #bookmarks-view[hidden] {
+    display: none;
+  }
+  .bookmarks-empty {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+    padding: 20px 0;
+    text-align: center;
+  }
+  .intro {
+    max-width: 680px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    text-align: center;
+  }
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px 20px 60px;
+  }
+  .section {
+    margin-top: 32px;
+  }
+  .section h2 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 6px;
+    margin: 0 0 14px;
+  }
+  .story {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .story:last-child {
+    border-bottom: none;
+  }
+  .headline {
+    display: block;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--accent);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+  .headline:hover {
+    text-decoration: underline;
+  }
+  .summary {
+    margin: 6px 0 8px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .source {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-variant: small-caps;
+    letter-spacing: 0.5px;
+  }
+  .source a {
+    color: var(--source);
+    text-decoration: none;
+  }
+  .source a:hover {
+    text-decoration: underline;
+  }
+  .no-story {
+    padding: 6px 0 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    color: var(--source);
+    font-style: italic;
+  }
+  .paywall {
+    display: inline-block;
+    margin-top: 6px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: var(--paywall-text);
+    background: var(--paywall-bg);
+    border: 1px solid var(--paywall-border);
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+  .pubdate {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: var(--source);
+  }
+  .share-btn, .bookmark-btn {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--accent);
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 4px 12px;
+    cursor: pointer;
+  }
+  .bookmark-btn {
+    margin-left: 6px;
+  }
+  .bookmark-btn.active {
+    background: var(--accent);
+    color: var(--cream);
+    border-color: var(--accent);
+  }
+  .top-picks {
+    max-width: 680px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+  }
+  .top-picks-label {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .pick {
+    display: block;
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .pick-topic {
+    display: block;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+  }
+  .pick-headline {
+    display: block;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .filter-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--cream);
+    border-bottom: 1px solid var(--rule);
+    padding: 10px 20px;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    flex: 0 0 auto;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--accent);
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--navy);
+    color: #ffffff;
+    border-color: var(--navy);
+  }
+  .section[hidden],
+  .filter-bar[hidden],
+  .top-picks[hidden],
+  .intro[hidden],
+  main[hidden] {
+    display: none;
+  }
+  footer {
+    max-width: 680px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: var(--source);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="masthead">
+    <h1>Manoj's Daily Briefing</h1>
+    <span class="date">Thursday, 24 December 2026, Updated as of 13:58 GMT</span>
+    <div class="masthead-controls">
+      <select onchange="if (this.value) { window.location.href = this.value; }" aria-label="Jump to a previous edition" style="margin-top:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid #3a4a6a;background:#22345c;color:#fff;"><option value="https://williamgitty.github.io/manoj-daily-briefing/">Today</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-24.html" selected>Thursday, 24 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-23.html">Wednesday, 23 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-22.html">Tuesday, 22 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-21.html">Monday, 21 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-20.html">Sunday, 20 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-19.html">Saturday, 19 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-18.html">Friday, 18 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-17.html">Thursday, 17 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-16.html">Wednesday, 16 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-15.html">Tuesday, 15 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-13.html">Sunday, 13 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-12.html">Saturday, 12 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-11.html">Friday, 11 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-10.html">Thursday, 10 December 2026</option></select>
+      <button type="button" id="theme-toggle" aria-label="Toggle dark mode">&#127769; Dark mode</button>
+      <button type="button" id="bookmarks-toggle" class="bookmarks-toggle" aria-label="View bookmarked stories">&#128278; Bookmarks (<span id="bookmarks-count">0</span>)</button>
+    </div>
+  </div>
+  <div class="top-picks">
+    <div class="top-picks-label">Right now</div>
+      <a class="pick" href="https://news.google.com/rss/articles/CBMi0wFBVV95cUxQaEdseW1KY1RjWkl0RlhseHpOSTROSHpZZzBvT0FKY1NQZFBzcjBqRUp1ek9mYVJ2QXdHcUg5STRtRGctX3RHMTNoMEIxd3R6bXdJVDBCT2RaYlZaMUJTS1ZaOXR3TjdoZFRkNkFLcGtHVG9sc2M4SDUzdmJHaHNWT0ZhRW50OUpRS2ZockdZN2M0X3hESHAwV3hkNkNVTnZWOVpyU1FITm1ESGlDMnU4cG5ndUVKM3VacllnNVJpckdKM1o1R1JmeVZ5RGhQd200Y1VN?oc=5" target="_blank" rel="noopener">
+        <span class="pick-topic">Rajasthan Royals</span>
+        <span class="pick-headline">&quot;Every Player Dreams Of IPL&quot;: Nahid Rana Reacts To Rs 15 Crore Rajasthan Royals Deal - NDTV Sports</span>
+      </a>
+      <a class="pick" href="https://www.hindustantimes.com/india-news/delhi-court-dismisses-plea-seeking-fir-against-assam-cm-himanta-sarma-over-alleged-hate-speech-101798118007816.html" target="_blank" rel="noopener">
+        <span class="pick-topic">India News</span>
+        <span class="pick-headline">Delhi court dismisses plea seeking FIR against Assam CM Sarma over alleged hate speech</span>
+      </a>
+      <a class="pick" href="https://www.theguardian.com/us-news/2026/dec/24/trump-farm-bill" target="_blank" rel="noopener">
+        <span class="pick-topic">Politics — Global</span>
+        <span class="pick-headline">Trump signs sweeping farm bill into law as Snap cuts delayed</span>
+      </a>
+  </div>
+  <nav class="filter-bar"><button type="button" class="chip active" data-topic="all">All</button><button type="button" class="chip" data-topic="tech">Tech</button><button type="button" class="chip" data-topic="ai">AI</button><button type="button" class="chip" data-topic="politics_uk">Politics — UK</button><button type="button" class="chip" data-topic="politics_global">Politics — Global</button><button type="button" class="chip" data-topic="health">Health &amp; Fitness</button><button type="button" class="chip" data-topic="bcci">BCCI</button><button type="button" class="chip" data-topic="rajasthan_royals">Rajasthan Royals</button><button type="button" class="chip" data-topic="cricket">Cricket</button><button type="button" class="chip" data-topic="sport">Sport</button><button type="button" class="chip" data-topic="india">India News</button></nav>
+  <p class="intro">All stories below were published within the last 24 hours, pulled directly from source RSS feeds. Where a section has no qualifying story, that is stated explicitly.</p>
+  <main>
+      <section class="section" data-topic="tech">
+        <h2>Tech</h2>
+        <article class="story" data-id="https://www.theverge.com/ai-artificial-intelligence/1062683/meta-entrepreneur-lawsuit-unredacted-quotes" data-title="Meta employees knew AI answers might ‘drive traffic away from publishers’" data-summary="An unredacted filing from Entrepreneur magazine’s lawsuit reveals Meta knew the risk it posed to websites.﻿ An unredacted filing in the copyright lawsuit between Entrepreneur magazine and Meta directly quotes Meta employees discussing the risk their AI models posed to the websites they were being trained on. One admitted that “we’re benefitting from their content without sharing the benefits($$).” A variety of Meta employees are quoted across the filing , which was analyzed by Jason Kint." data-source="The Verge" data-published="2026-12-24T13:08:03+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://www.theverge.com/ai-artificial-intelligence/1062683/meta-entrepreneur-lawsuit-unredacted-quotes" target="_blank" rel="noopener">Meta employees knew AI answers might ‘drive traffic away from publishers’</a>
+          <p class="summary">An unredacted filing from Entrepreneur magazine’s lawsuit reveals Meta knew the risk it posed to websites.﻿ An unredacted filing in the copyright lawsuit between Entrepreneur magazine and Meta directly quotes Meta employees discussing the risk their AI models posed to the websites they were being trained on. One admitted that “we’re benefitting from their content without sharing the benefits($$).” A variety of Meta employees are quoted across the filing , which was analyzed by Jason Kint.</p>
+          <span class="source"><a href="https://www.theverge.com/ai-artificial-intelligence/1062683/meta-entrepreneur-lawsuit-unredacted-quotes" target="_blank" rel="noopener">The Verge</a> &middot; <span class="pubdate">24 Dec, 13:08</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Meta employees knew AI answers might ‘drive traffic away from publishers’" data-url="https://www.theverge.com/ai-artificial-intelligence/1062683/meta-entrepreneur-lawsuit-unredacted-quotes">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://arstechnica.com/gadgets/2026/12/what-2026-taught-me-about-doing-more-with-less/" data-title="The best tech of 2026 wasn&#x27;t the stuff companies wanted me to buy" data-summary="It’s easy to look back on this year in tech and be frustrated. Hobbyists and PC enthusiasts are being priced out of their own hobbies in a market that seems more concerned with meeting the demands of enterprise customers . Most of the new products I see offer interesting capabilities, but often not at a price I’m willing to pay. Even when the price is right, that new functionality often feels like a novelty more than something that improves my life." data-source="Ars Technica" data-published="2026-12-24T13:00:41+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://arstechnica.com/gadgets/2026/12/what-2026-taught-me-about-doing-more-with-less/" target="_blank" rel="noopener">The best tech of 2026 wasn&#x27;t the stuff companies wanted me to buy</a>
+          <p class="summary">It’s easy to look back on this year in tech and be frustrated. Hobbyists and PC enthusiasts are being priced out of their own hobbies in a market that seems more concerned with meeting the demands of enterprise customers . Most of the new products I see offer interesting capabilities, but often not at a price I’m willing to pay. Even when the price is right, that new functionality often feels like a novelty more than something that improves my life.</p>
+          <span class="source"><a href="https://arstechnica.com/gadgets/2026/12/what-2026-taught-me-about-doing-more-with-less/" target="_blank" rel="noopener">Ars Technica</a> &middot; <span class="pubdate">24 Dec, 13:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="The best tech of 2026 wasn&#x27;t the stuff companies wanted me to buy" data-url="https://arstechnica.com/gadgets/2026/12/what-2026-taught-me-about-doing-more-with-less/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/cxyvv777r1rdo?at_medium=RSS&amp;at_campaign=rss" data-title="Musk&#x27;s SpaceX says it restricted satellite speeds in Ukraine over drone warfare" data-summary="Elon Musk&#x27;s SpaceX has confirmed it imposed speed limits on âits internet satellite service in Ukraine in October, alleging Kyiv had violated the terms of its contract by using it for drone warfare. Since October, Ukraine has seen frequent disruption to its use of SpaceX services, particularly the military-grade Starshield overseen by the US military. Restrictions remain in place in Ukrainian territories occupied by Russia, according to SpaceX and Ukraine." data-source="BBC News" data-published="2026-12-24T12:52:12+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/cxyvv777r1rdo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Musk&#x27;s SpaceX says it restricted satellite speeds in Ukraine over drone warfare</a>
+          <p class="summary">Elon Musk&#x27;s SpaceX has confirmed it imposed speed limits on âits internet satellite service in Ukraine in October, alleging Kyiv had violated the terms of its contract by using it for drone warfare. Since October, Ukraine has seen frequent disruption to its use of SpaceX services, particularly the military-grade Starshield overseen by the US military. Restrictions remain in place in Ukrainian territories occupied by Russia, according to SpaceX and Ukraine.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/cxyvv777r1rdo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">24 Dec, 12:52</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Musk&#x27;s SpaceX says it restricted satellite speeds in Ukraine over drone warfare" data-url="https://www.bbc.co.uk/news/articles/cxyvv777r1rdo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theverge.com/tech/1062676/meta-glasses-ban-sales-court-netherlands" data-title="Meta ordered to stop selling smart glasses in the Netherlands" data-summary="A judge ruled that Meta Glasses are an unacceptable threat to privacy.﻿ A Dutch court today ordered Meta to halt sales of its smart glasses across the country. The judge found that Meta failed to implement safeguards that would protect the privacy of other people, and that it violates Europe’s GDPR regulations while processing footage from the cameras." data-source="The Verge" data-published="2026-12-24T12:34:55+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://www.theverge.com/tech/1062676/meta-glasses-ban-sales-court-netherlands" target="_blank" rel="noopener">Meta ordered to stop selling smart glasses in the Netherlands</a>
+          <p class="summary">A judge ruled that Meta Glasses are an unacceptable threat to privacy.﻿ A Dutch court today ordered Meta to halt sales of its smart glasses across the country. The judge found that Meta failed to implement safeguards that would protect the privacy of other people, and that it violates Europe’s GDPR regulations while processing footage from the cameras.</p>
+          <span class="source"><a href="https://www.theverge.com/tech/1062676/meta-glasses-ban-sales-court-netherlands" target="_blank" rel="noopener">The Verge</a> &middot; <span class="pubdate">24 Dec, 12:34</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Meta ordered to stop selling smart glasses in the Netherlands" data-url="https://www.theverge.com/tech/1062676/meta-glasses-ban-sales-court-netherlands">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="ai">
+        <h2>AI</h2>
+        <article class="story" data-id="https://www.theverge.com/science/1058124/spacex-orbital-data-centers-starmind-astronomy-night-sky" data-title="The night sky is not your server farm" data-summary="Tech companies want to dodge NIMBY backlash by launching giant data centers into orbit. Scientists warn we’re trading local problems for a global catastrophe.﻿ Everyone hates data centers. Or at least everyone hates having data centers near them. But we all apparently want more and more compute power, so what’s the solution? Why not just blast the data centers where no one is living? Put them in orbit. Problem solved." data-source="The Verge" data-published="2026-12-24T12:00:00+00:00" data-section="AI" data-paywalled="false">
+          <a class="headline" href="https://www.theverge.com/science/1058124/spacex-orbital-data-centers-starmind-astronomy-night-sky" target="_blank" rel="noopener">The night sky is not your server farm</a>
+          <p class="summary">Tech companies want to dodge NIMBY backlash by launching giant data centers into orbit. Scientists warn we’re trading local problems for a global catastrophe.﻿ Everyone hates data centers. Or at least everyone hates having data centers near them. But we all apparently want more and more compute power, so what’s the solution? Why not just blast the data centers where no one is living? Put them in orbit. Problem solved.</p>
+          <span class="source"><a href="https://www.theverge.com/science/1058124/spacex-orbital-data-centers-starmind-astronomy-night-sky" target="_blank" rel="noopener">The Verge</a> &middot; <span class="pubdate">24 Dec, 12:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="The night sky is not your server farm" data-url="https://www.theverge.com/science/1058124/spacex-orbital-data-centers-starmind-astronomy-night-sky">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.technologyreview.com/2026/12/24/1151655/book-review-ai-giving-extreme-future-shock/" data-title="AI is giving people an extreme case of future shock" data-summary="Last August, Louis Hyman, a professor of history at Johns Hopkins University, was at the beach in Ocean City, Maryland, playing with his son. While Hyman rested and enjoyed some quality time, Anthropic’s AI software Claude was toiling away, organizing what would turn out to be a more than 1,600-person conference on AI and the history profession. Following Hyman’s directions, Claude’s agents built out the program, identified possible speakers, drafted emails, and more." data-source="MIT Technology Review" data-published="2026-12-24T10:00:00+00:00" data-section="AI" data-paywalled="true">
+          <a class="headline" href="https://www.technologyreview.com/2026/12/24/1151655/book-review-ai-giving-extreme-future-shock/" target="_blank" rel="noopener">AI is giving people an extreme case of future shock</a>
+          <p class="summary">Last August, Louis Hyman, a professor of history at Johns Hopkins University, was at the beach in Ocean City, Maryland, playing with his son. While Hyman rested and enjoyed some quality time, Anthropic’s AI software Claude was toiling away, organizing what would turn out to be a more than 1,600-person conference on AI and the history profession. Following Hyman’s directions, Claude’s agents built out the program, identified possible speakers, drafted emails, and more.</p>
+          <span class="source"><a href="https://www.technologyreview.com/2026/12/24/1151655/book-review-ai-giving-extreme-future-shock/" target="_blank" rel="noopener">MIT Technology Review</a> &middot; <span class="pubdate">24 Dec, 10:00</span></span>
+          <span class="paywall">🔒 May require a subscription</span>
+          <button type="button" class="share-btn" hidden data-title="AI is giving people an extreme case of future shock" data-url="https://www.technologyreview.com/2026/12/24/1151655/book-review-ai-giving-extreme-future-shock/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/" data-title="Sam Altman proposes a new federal agency, says AI safety ‘requires the attention of the federal government’" data-summary="OpenAI co-founder and CEO Sam Altman is calling on the U.S. government to start a new federal agency tasked with protecting the public from AI harms while also ensuring that people benefit from the technology. “This is an urgent moment for AI,” Altman wrote on X ." data-source="TechCrunch" data-published="2026-12-23T22:19:38+00:00" data-section="AI" data-paywalled="false">
+          <a class="headline" href="https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/" target="_blank" rel="noopener">Sam Altman proposes a new federal agency, says AI safety ‘requires the attention of the federal government’</a>
+          <p class="summary">OpenAI co-founder and CEO Sam Altman is calling on the U.S. government to start a new federal agency tasked with protecting the public from AI harms while also ensuring that people benefit from the technology. “This is an urgent moment for AI,” Altman wrote on X .</p>
+          <span class="source"><a href="https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/" target="_blank" rel="noopener">TechCrunch</a> &middot; <span class="pubdate">23 Dec, 22:19</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Sam Altman proposes a new federal agency, says AI safety ‘requires the attention of the federal government’" data-url="https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://arstechnica.com/ai/2026/12/avoid-americanisms-drowning-in-ai-complaints-uk-judge-suggests-better-prompts/" data-title="&quot;Avoid Americanisms&quot;: Drowning in AI complaints, UK judge suggests better prompts" data-summary="AI-powered complaints to the Employment Tribunals in England and Wales have surged so dramatically that Judge Barry Clarke, President of the Tribunals, said this week that the situation is like “putting treacle rather than oil into a machine.” Clarke and his fellow judges are drowning in a sea of words, as the AI word machines spout new prose faster than judges can read it." data-source="Ars Technica" data-published="2026-12-23T18:30:32+00:00" data-section="AI" data-paywalled="false">
+          <a class="headline" href="https://arstechnica.com/ai/2026/12/avoid-americanisms-drowning-in-ai-complaints-uk-judge-suggests-better-prompts/" target="_blank" rel="noopener">&quot;Avoid Americanisms&quot;: Drowning in AI complaints, UK judge suggests better prompts</a>
+          <p class="summary">AI-powered complaints to the Employment Tribunals in England and Wales have surged so dramatically that Judge Barry Clarke, President of the Tribunals, said this week that the situation is like “putting treacle rather than oil into a machine.” Clarke and his fellow judges are drowning in a sea of words, as the AI word machines spout new prose faster than judges can read it.</p>
+          <span class="source"><a href="https://arstechnica.com/ai/2026/12/avoid-americanisms-drowning-in-ai-complaints-uk-judge-suggests-better-prompts/" target="_blank" rel="noopener">Ars Technica</a> &middot; <span class="pubdate">23 Dec, 18:30</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="&quot;Avoid Americanisms&quot;: Drowning in AI complaints, UK judge suggests better prompts" data-url="https://arstechnica.com/ai/2026/12/avoid-americanisms-drowning-in-ai-complaints-uk-judge-suggests-better-prompts/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="politics_uk">
+        <h2>Politics — UK</h2>
+        <article class="story" data-id="https://www.theguardian.com/politics/live/2026/dec/24/bridget-phillipson-says-it-should-be-easier-for-women-to-have-more-babies-uk-politics-live" data-title="It should be easier for women to have more babies, says minister – UK politics live" data-summary="Good morning. Christmas is a season for miracles, and this morning Britain woke up to one, on the front page of the Daily Mail: a Labour cabinet minister has said something that the Mail seems to approve of. It’s Bridget Phillipson , the Labour chair and minister for women and equalities. She has given an interview to Harriet Line, the Mail’s deputy political editor, and she has said she would like British women to be having more babies." data-source="The Guardian" data-published="2026-12-24T12:50:50+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/politics/live/2026/dec/24/bridget-phillipson-says-it-should-be-easier-for-women-to-have-more-babies-uk-politics-live" target="_blank" rel="noopener">It should be easier for women to have more babies, says minister – UK politics live</a>
+          <p class="summary">Good morning. Christmas is a season for miracles, and this morning Britain woke up to one, on the front page of the Daily Mail: a Labour cabinet minister has said something that the Mail seems to approve of. It’s Bridget Phillipson , the Labour chair and minister for women and equalities. She has given an interview to Harriet Line, the Mail’s deputy political editor, and she has said she would like British women to be having more babies.</p>
+          <span class="source"><a href="https://www.theguardian.com/politics/live/2026/dec/24/bridget-phillipson-says-it-should-be-easier-for-women-to-have-more-babies-uk-politics-live" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">24 Dec, 12:50</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="It should be easier for women to have more babies, says minister – UK politics live" data-url="https://www.theguardian.com/politics/live/2026/dec/24/bridget-phillipson-says-it-should-be-easier-for-women-to-have-more-babies-uk-politics-live">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/crz66w6djndjo?at_medium=RSS&amp;at_campaign=rss" data-title="Chris Mason: How a chart about disposable income helps explain politics now" data-summary="Every so often in my job, something takes my breath away. This chart below from the Institute for Fiscal Studies (IFS) did exactly that in 2026. It is a very stark depiction of how things are going now relatively to the seven decades before this one. Of course, millions of families don&#x27;t need a graph to spell out the daily reality of the remorseless squeeze the cost of living imposes." data-source="BBC News" data-published="2026-12-24T10:01:04+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/crz66w6djndjo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Chris Mason: How a chart about disposable income helps explain politics now</a>
+          <p class="summary">Every so often in my job, something takes my breath away. This chart below from the Institute for Fiscal Studies (IFS) did exactly that in 2026. It is a very stark depiction of how things are going now relatively to the seven decades before this one. Of course, millions of families don&#x27;t need a graph to spell out the daily reality of the remorseless squeeze the cost of living imposes.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/crz66w6djndjo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">24 Dec, 10:01</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Chris Mason: How a chart about disposable income helps explain politics now" data-url="https://www.bbc.co.uk/news/articles/crz66w6djndjo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.economist.com/britain/2026/12/24/harry-potter-and-the-economists-nightmare" data-title="Harry Potter and the economist&#x27;s nightmare" data-summary="The wizarding world must battle worse evils than Voldemort" data-source="The Economist" data-published="2026-12-24T09:44:34+00:00" data-section="Politics — UK" data-paywalled="true">
+          <a class="headline" href="https://www.economist.com/britain/2026/12/24/harry-potter-and-the-economists-nightmare" target="_blank" rel="noopener">Harry Potter and the economist&#x27;s nightmare</a>
+          <p class="summary">The wizarding world must battle worse evils than Voldemort</p>
+          <span class="source"><a href="https://www.economist.com/britain/2026/12/24/harry-potter-and-the-economists-nightmare" target="_blank" rel="noopener">The Economist</a> &middot; <span class="pubdate">24 Dec, 09:44</span></span>
+          <span class="paywall">🔒 May require a subscription</span>
+          <button type="button" class="share-btn" hidden data-title="Harry Potter and the economist&#x27;s nightmare" data-url="https://www.economist.com/britain/2026/12/24/harry-potter-and-the-economists-nightmare">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theguardian.com/politics/2026/dec/24/nigel-farage-tax-payer-funded-armed-security" data-title="Nigel Farage to be given taxpayer-funded armed security" data-summary="Move is first time Reform UK leader will have armed protection and comes after he repeatedly said he faced serious threatsNigel Farage will be protected by taxpayer-funded armed security after he repeatedly said he faced serious threats.The new provision will be the first time that the Reform UK leader will receive armed protection. Continue reading..." data-source="The Guardian" data-published="2026-12-24T12:02:41+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/politics/2026/dec/24/nigel-farage-tax-payer-funded-armed-security" target="_blank" rel="noopener">Nigel Farage to be given taxpayer-funded armed security</a>
+          <p class="summary">Move is first time Reform UK leader will have armed protection and comes after he repeatedly said he faced serious threatsNigel Farage will be protected by taxpayer-funded armed security after he repeatedly said he faced serious threats.The new provision will be the first time that the Reform UK leader will receive armed protection. Continue reading...</p>
+          <span class="source"><a href="https://www.theguardian.com/politics/2026/dec/24/nigel-farage-tax-payer-funded-armed-security" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">24 Dec, 12:02</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Nigel Farage to be given taxpayer-funded armed security" data-url="https://www.theguardian.com/politics/2026/dec/24/nigel-farage-tax-payer-funded-armed-security">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="politics_global">
+        <h2>Politics — Global</h2>
+        <article class="story" data-id="https://www.theguardian.com/us-news/2026/dec/24/trump-farm-bill" data-title="Trump signs sweeping farm bill into law as Snap cuts delayed" data-summary="President hails legislation that aims to shore up federal safety net for farmers and low-income familiesDonald Trump has signed a five-year farm bill that aims to expand the use of corn-derived ethanol in gasoline and shore up the federal safety net for farmers and low-income families by delaying changes to food-assistance payments.He celebrated the new law during an event on the lawn of his Mar-a-Lago estate in front of some farmers, as well as members of his cabinet and other Republican officials." data-source="The Guardian" data-published="2026-12-24T13:49:53+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/us-news/2026/dec/24/trump-farm-bill" target="_blank" rel="noopener">Trump signs sweeping farm bill into law as Snap cuts delayed</a>
+          <p class="summary">President hails legislation that aims to shore up federal safety net for farmers and low-income familiesDonald Trump has signed a five-year farm bill that aims to expand the use of corn-derived ethanol in gasoline and shore up the federal safety net for farmers and low-income families by delaying changes to food-assistance payments.He celebrated the new law during an event on the lawn of his Mar-a-Lago estate in front of some farmers, as well as members of his cabinet and other Republican officials.</p>
+          <span class="source"><a href="https://www.theguardian.com/us-news/2026/dec/24/trump-farm-bill" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">24 Dec, 13:49</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Trump signs sweeping farm bill into law as Snap cuts delayed" data-url="https://www.theguardian.com/us-news/2026/dec/24/trump-farm-bill">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.aljazeera.com/news/2026/12/24/hundreds-of-palestinians-gather-in-bethlehem-for-christmas-eve-celebrations?traffic_source=rss" data-title="Hundreds of Palestinians gather in Bethlehem for Christmas Eve celebrations" data-summary="Palestinians have gathered in Bethlehem’s Manger Square to celebrate Christmas Eve, but growing Israeli checkpoints and a deep economic crisis have kept many away from the city in the occupied West Bank. Scouts marched through the city centre on Thursday before the arrival of the Latin patriarch of Jerusalem, Cardinal Pierbattista Pizzaballa, who is due to lead the traditional procession and Midnight Mass at the Church of the Nativity." data-source="Al Jazeera" data-published="2026-12-24T13:35:54+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.aljazeera.com/news/2026/12/24/hundreds-of-palestinians-gather-in-bethlehem-for-christmas-eve-celebrations?traffic_source=rss" target="_blank" rel="noopener">Hundreds of Palestinians gather in Bethlehem for Christmas Eve celebrations</a>
+          <p class="summary">Palestinians have gathered in Bethlehem’s Manger Square to celebrate Christmas Eve, but growing Israeli checkpoints and a deep economic crisis have kept many away from the city in the occupied West Bank. Scouts marched through the city centre on Thursday before the arrival of the Latin patriarch of Jerusalem, Cardinal Pierbattista Pizzaballa, who is due to lead the traditional procession and Midnight Mass at the Church of the Nativity.</p>
+          <span class="source"><a href="https://www.aljazeera.com/news/2026/12/24/hundreds-of-palestinians-gather-in-bethlehem-for-christmas-eve-celebrations?traffic_source=rss" target="_blank" rel="noopener">Al Jazeera</a> &middot; <span class="pubdate">24 Dec, 13:35</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Hundreds of Palestinians gather in Bethlehem for Christmas Eve celebrations" data-url="https://www.aljazeera.com/news/2026/12/24/hundreds-of-palestinians-gather-in-bethlehem-for-christmas-eve-celebrations?traffic_source=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/cmvggevxrdzno?at_medium=RSS&amp;at_campaign=rss" data-title="Ukraine and European allies call for 48-hour truce to extend into January" data-summary="Ukraine and several key European allies have called for the current 48-hour Christmas ceasefire with Russia to be extended across the festive period. Ukrainian President Volodymyr Zelensky said he had proposed making three separate two-day truces between now and Orthodox Christmas in January a continuous one. The UK, France, Germany, Italy, Poland and the European Commission also urged for a &quot;full and continuous ceasefire, on land, in the sky and at sea&quot; between the Christmases." data-source="BBC News" data-published="2026-12-24T13:27:00+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/cmvggevxrdzno?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Ukraine and European allies call for 48-hour truce to extend into January</a>
+          <p class="summary">Ukraine and several key European allies have called for the current 48-hour Christmas ceasefire with Russia to be extended across the festive period. Ukrainian President Volodymyr Zelensky said he had proposed making three separate two-day truces between now and Orthodox Christmas in January a continuous one. The UK, France, Germany, Italy, Poland and the European Commission also urged for a &quot;full and continuous ceasefire, on land, in the sky and at sea&quot; between the Christmases.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/cmvggevxrdzno?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">24 Dec, 13:27</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Ukraine and European allies call for 48-hour truce to extend into January" data-url="https://www.bbc.co.uk/news/articles/cmvggevxrdzno?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theguardian.com/world/2026/dec/24/zelenskyy-calls-for-two-week-christmas-ceasfire-between-ukraine-and-russia" data-title="Zelenskyy calls for two-week Christmas ceasefire between Ukraine and Russia" data-summary="President proposes extension of 48-hour truces as each side accuses the other of breaking the first one with drone and artillery attacksUkraine-Russia ceasefire – latest updatesThe Ukrainian president, Volodymyr Zelenskyy, has called for a series of Christmas ceasefires with Russia to be extended to a full two weeks even as Kyiv and Moscow accused each other of breaking the initial 48-hour truce within hours of it taking effect.The first of the three US-brokered ceasefires began at 11.01pm Kyiv time on Wednesday and will run until the end of 25 December." data-source="The Guardian" data-published="2026-12-24T13:39:31+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/world/2026/dec/24/zelenskyy-calls-for-two-week-christmas-ceasfire-between-ukraine-and-russia" target="_blank" rel="noopener">Zelenskyy calls for two-week Christmas ceasefire between Ukraine and Russia</a>
+          <p class="summary">President proposes extension of 48-hour truces as each side accuses the other of breaking the first one with drone and artillery attacksUkraine-Russia ceasefire – latest updatesThe Ukrainian president, Volodymyr Zelenskyy, has called for a series of Christmas ceasefires with Russia to be extended to a full two weeks even as Kyiv and Moscow accused each other of breaking the initial 48-hour truce within hours of it taking effect.The first of the three US-brokered ceasefires began at 11.01pm Kyiv time on Wednesday and will run until the end of 25 December.</p>
+          <span class="source"><a href="https://www.theguardian.com/world/2026/dec/24/zelenskyy-calls-for-two-week-christmas-ceasfire-between-ukraine-and-russia" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">24 Dec, 13:39</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Zelenskyy calls for two-week Christmas ceasefire between Ukraine and Russia" data-url="https://www.theguardian.com/world/2026/dec/24/zelenskyy-calls-for-two-week-christmas-ceasfire-between-ukraine-and-russia">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="health">
+        <h2>Health &amp; Fitness</h2>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/c6lyy0lzdee0o?at_medium=RSS&amp;at_campaign=rss" data-title="Flu cases in hospital ease ahead of Christmas but numbers remain high" data-summary="The number of people in hospital with flu in England is falling ahead of Christmas, but cases still remain high. Latest figures show an average of just over 5,300 patients a day were in hospital last week with the virus. The previous two weeks had seen the two highest recorded figures since records began in 2021. There has also been a 10% drop in the number of patients in hospital with Covid over the last week to just below 2,000 a day." data-source="BBC News" data-published="2026-12-24T12:08:05+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/c6lyy0lzdee0o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Flu cases in hospital ease ahead of Christmas but numbers remain high</a>
+          <p class="summary">The number of people in hospital with flu in England is falling ahead of Christmas, but cases still remain high. Latest figures show an average of just over 5,300 patients a day were in hospital last week with the virus. The previous two weeks had seen the two highest recorded figures since records began in 2021. There has also been a 10% drop in the number of patients in hospital with Covid over the last week to just below 2,000 a day.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/c6lyy0lzdee0o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">24 Dec, 12:08</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Flu cases in hospital ease ahead of Christmas but numbers remain high" data-url="https://www.bbc.co.uk/news/articles/c6lyy0lzdee0o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.statnews.com/2026/12/24/3-obstacles-health-care-reform-new-congress/?utm_campaign=rss" data-title="STAT+: 3 hurdles to major health care reforms that could trip up the new Congress" data-summary="The realities of legislating are likely to complicate Democrats&#x27; bold health care ambitions." data-source="STAT News" data-published="2026-12-24T09:30:00+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.statnews.com/2026/12/24/3-obstacles-health-care-reform-new-congress/?utm_campaign=rss" target="_blank" rel="noopener">STAT+: 3 hurdles to major health care reforms that could trip up the new Congress</a>
+          <p class="summary">The realities of legislating are likely to complicate Democrats&#x27; bold health care ambitions.</p>
+          <span class="source"><a href="https://www.statnews.com/2026/12/24/3-obstacles-health-care-reform-new-congress/?utm_campaign=rss" target="_blank" rel="noopener">STAT News</a> &middot; <span class="pubdate">24 Dec, 09:30</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="STAT+: 3 hurdles to major health care reforms that could trip up the new Congress" data-url="https://www.statnews.com/2026/12/24/3-obstacles-health-care-reform-new-congress/?utm_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.sciencedaily.com/releases/2026/12/261223070714.htm" data-title="Are we starting statins too late? A study of nearly 20,000 young adults offers clues" data-summary="Taking statins before the age of 40 may help protect some young adults from serious cardiovascular problems, with potential benefits emerging within just five years. A study of nearly 20,000 young adults at high risk of cardiovascular disease found that those who consistently took statins were less likely to experience major cardiovascular events than those who did not take the medication." data-source="ScienceDaily" data-published="2026-12-23T17:09:57+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.sciencedaily.com/releases/2026/12/261223070714.htm" target="_blank" rel="noopener">Are we starting statins too late? A study of nearly 20,000 young adults offers clues</a>
+          <p class="summary">Taking statins before the age of 40 may help protect some young adults from serious cardiovascular problems, with potential benefits emerging within just five years. A study of nearly 20,000 young adults at high risk of cardiovascular disease found that those who consistently took statins were less likely to experience major cardiovascular events than those who did not take the medication.</p>
+          <span class="source"><a href="https://www.sciencedaily.com/releases/2026/12/261223070714.htm" target="_blank" rel="noopener">ScienceDaily</a> &middot; <span class="pubdate">23 Dec, 17:09</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Are we starting statins too late? A study of nearly 20,000 young adults offers clues" data-url="https://www.sciencedaily.com/releases/2026/12/261223070714.htm">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/ck3rrx41r9x9o?at_medium=RSS&amp;at_campaign=rss" data-title="Asking public to make their own way to hospital &#x27;not something we take lightly&#x27;" data-summary="Advising the public to consider making their own way to hospital is &quot;not something we take lightly&quot;, the medical director of the Northern Ireland Ambulance Service (NIAS) has said. In recent days, the NIAS has been experiencing a &quot;significant increase in demand&quot;, resulting in the service escalating its Clinical Safety Plan (CSP) to level 4, the highest tier of operational pressures." data-source="BBC News" data-published="2026-12-24T11:22:05+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/ck3rrx41r9x9o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Asking public to make their own way to hospital &#x27;not something we take lightly&#x27;</a>
+          <p class="summary">Advising the public to consider making their own way to hospital is &quot;not something we take lightly&quot;, the medical director of the Northern Ireland Ambulance Service (NIAS) has said. In recent days, the NIAS has been experiencing a &quot;significant increase in demand&quot;, resulting in the service escalating its Clinical Safety Plan (CSP) to level 4, the highest tier of operational pressures.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/ck3rrx41r9x9o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">24 Dec, 11:22</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Asking public to make their own way to hospital &#x27;not something we take lightly&#x27;" data-url="https://www.bbc.co.uk/news/articles/ck3rrx41r9x9o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="bcci">
+        <h2>BCCI</h2>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMiwgFBVV95cUxOZ1p4WkhDZHRMdDVsdEJIeXJmeTlMdkF2VW9oYXV6cGx1bFBYaFBwNWJKOVV4VE8xVURadEZOUnRsc1cxczlodUJCTEx1dDVWbjRZVEI2WHB0RW1QRDhneVZBNGY3d0F0alFsdXZSeTJYLWFUenVvYUZVUGNpemhhWk1UaW9oMkZaY3pnZGpKMXFqdFFVREtUUWhFQWpUQWY3NkFvTWNNa3RiSFVUVmRxNkVGVDgzY1lMZERrQ0Y1VTdlUQ?oc=5" data-title="Ignored Yashasvi Jaiswal Slams Third Consecutive Unbeaten List A Century, Sends Another Reminder To BCCI Selectors - NDTV Sports" data-summary="Ignored Yashasvi Jaiswal Slams Third Consecutive Unbeaten List A Century, Sends Another Reminder To BCCI Selectors NDTV Sports" data-source="NDTV Sports" data-published="2026-12-24T13:27:27+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMiwgFBVV95cUxOZ1p4WkhDZHRMdDVsdEJIeXJmeTlMdkF2VW9oYXV6cGx1bFBYaFBwNWJKOVV4VE8xVURadEZOUnRsc1cxczlodUJCTEx1dDVWbjRZVEI2WHB0RW1QRDhneVZBNGY3d0F0alFsdXZSeTJYLWFUenVvYUZVUGNpemhhWk1UaW9oMkZaY3pnZGpKMXFqdFFVREtUUWhFQWpUQWY3NkFvTWNNa3RiSFVUVmRxNkVGVDgzY1lMZERrQ0Y1VTdlUQ?oc=5" target="_blank" rel="noopener">Ignored Yashasvi Jaiswal Slams Third Consecutive Unbeaten List A Century, Sends Another Reminder To BCCI Selectors - NDTV Sports</a>
+          <p class="summary">Ignored Yashasvi Jaiswal Slams Third Consecutive Unbeaten List A Century, Sends Another Reminder To BCCI Selectors NDTV Sports</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMiwgFBVV95cUxOZ1p4WkhDZHRMdDVsdEJIeXJmeTlMdkF2VW9oYXV6cGx1bFBYaFBwNWJKOVV4VE8xVURadEZOUnRsc1cxczlodUJCTEx1dDVWbjRZVEI2WHB0RW1QRDhneVZBNGY3d0F0alFsdXZSeTJYLWFUenVvYUZVUGNpemhhWk1UaW9oMkZaY3pnZGpKMXFqdFFVREtUUWhFQWpUQWY3NkFvTWNNa3RiSFVUVmRxNkVGVDgzY1lMZERrQ0Y1VTdlUQ?oc=5" target="_blank" rel="noopener">NDTV Sports</a> &middot; <span class="pubdate">24 Dec, 13:27</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Ignored Yashasvi Jaiswal Slams Third Consecutive Unbeaten List A Century, Sends Another Reminder To BCCI Selectors - NDTV Sports" data-url="https://news.google.com/rss/articles/CBMiwgFBVV95cUxOZ1p4WkhDZHRMdDVsdEJIeXJmeTlMdkF2VW9oYXV6cGx1bFBYaFBwNWJKOVV4VE8xVURadEZOUnRsc1cxczlodUJCTEx1dDVWbjRZVEI2WHB0RW1QRDhneVZBNGY3d0F0alFsdXZSeTJYLWFUenVvYUZVUGNpemhhWk1UaW9oMkZaY3pnZGpKMXFqdFFVREtUUWhFQWpUQWY3NkFvTWNNa3RiSFVUVmRxNkVGVDgzY1lMZERrQ0Y1VTdlUQ?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMicEFVX3lxTE95Y0IwUTdBS0ZmUm8xVkhBbHZ1ZVVZeVZyT3U3RGZ6bzdIN2kzbk5EUHlPUHVndGRFeW1KVmhEMU5MZWtHS1BJRFJvLU9LVDRZVWFPdlhKVGpyX1JJMGtqOXRvN2J6YzUyUVptcnJ2Tl8?oc=5" data-title="IND vs SL 2026, 2nd T20I: Toss - BCCI" data-summary="IND vs SL 2026, 2nd T20I: Toss BCCI" data-source="BCCI" data-published="2026-12-24T13:07:00+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMicEFVX3lxTE95Y0IwUTdBS0ZmUm8xVkhBbHZ1ZVVZeVZyT3U3RGZ6bzdIN2kzbk5EUHlPUHVndGRFeW1KVmhEMU5MZWtHS1BJRFJvLU9LVDRZVWFPdlhKVGpyX1JJMGtqOXRvN2J6YzUyUVptcnJ2Tl8?oc=5" target="_blank" rel="noopener">IND vs SL 2026, 2nd T20I: Toss - BCCI</a>
+          <p class="summary">IND vs SL 2026, 2nd T20I: Toss BCCI</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMicEFVX3lxTE95Y0IwUTdBS0ZmUm8xVkhBbHZ1ZVVZeVZyT3U3RGZ6bzdIN2kzbk5EUHlPUHVndGRFeW1KVmhEMU5MZWtHS1BJRFJvLU9LVDRZVWFPdlhKVGpyX1JJMGtqOXRvN2J6YzUyUVptcnJ2Tl8?oc=5" target="_blank" rel="noopener">BCCI</a> &middot; <span class="pubdate">24 Dec, 13:07</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="IND vs SL 2026, 2nd T20I: Toss - BCCI" data-url="https://news.google.com/rss/articles/CBMicEFVX3lxTE95Y0IwUTdBS0ZmUm8xVkhBbHZ1ZVVZeVZyT3U3RGZ6bzdIN2kzbk5EUHlPUHVndGRFeW1KVmhEMU5MZWtHS1BJRFJvLU9LVDRZVWFPdlhKVGpyX1JJMGtqOXRvN2J6YzUyUVptcnJ2Tl8?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMiSkFVX3lxTE1sWWpPR1NSYnJYOUN5WlRYZUxGYkpnRE9XRXBzcnpJVU11MTdFYUlxMGZXTGhZLUtZMDNBWUowWWdQclFlazRFZHNn?oc=5" data-title="‘BCCI’s deception’: Call for rebellion among IPL franchises - Daily Observer" data-summary="‘BCCI’s deception’: Call for rebellion among IPL franchises Daily Observer" data-source="Daily Observer" data-published="2026-12-24T09:49:21+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMiSkFVX3lxTE1sWWpPR1NSYnJYOUN5WlRYZUxGYkpnRE9XRXBzcnpJVU11MTdFYUlxMGZXTGhZLUtZMDNBWUowWWdQclFlazRFZHNn?oc=5" target="_blank" rel="noopener">‘BCCI’s deception’: Call for rebellion among IPL franchises - Daily Observer</a>
+          <p class="summary">‘BCCI’s deception’: Call for rebellion among IPL franchises Daily Observer</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMiSkFVX3lxTE1sWWpPR1NSYnJYOUN5WlRYZUxGYkpnRE9XRXBzcnpJVU11MTdFYUlxMGZXTGhZLUtZMDNBWUowWWdQclFlazRFZHNn?oc=5" target="_blank" rel="noopener">Daily Observer</a> &middot; <span class="pubdate">24 Dec, 09:49</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="‘BCCI’s deception’: Call for rebellion among IPL franchises - Daily Observer" data-url="https://news.google.com/rss/articles/CBMiSkFVX3lxTE1sWWpPR1NSYnJYOUN5WlRYZUxGYkpnRE9XRXBzcnpJVU11MTdFYUlxMGZXTGhZLUtZMDNBWUowWWdQclFlazRFZHNn?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMikAFBVV95cUxPNjVTZkw0YUhoM3Z5TVN5azY1RFVRMl9IODR0T2k5b0p1S1dhZ21rMV9MSDFLQ0xzMDQ4MjFKT0g0TW9EV3diUmxGZl81UGF3VjJtaElnUk5fU2YzTkl2dmFyMFg1OXZ0bFRYQ001eUpBUkVkUTJmQ3JWNndfNnNBYV8xSjN0VVhUcHg3MXBfdEvSAZ4BQVVfeXFMTThWWXJhX2I3dUNuR0VYVXp0WGYwRUF2SFFnaU9GSGpfcm9hbzFiRGsyYV9vbHZPUVAyNktNaGxlZGxQZkJnN2J2VWsxOWNmN0c0SEwzTG5QcGxzV01QQkNOVmJkejl2dWpGS1lzeDNKdVYtQVluMnFIS3R2cVZaNTR4MkNBR3ZyVE5OX3Bndjd4NWlLR1NJclY3Z00waVE?oc=5" data-title="Lalit Modi Questions BCCI Revenue Split, Says IPL Franchises Are Losing Out Under Current Format - Outlook India" data-summary="Lalit Modi Questions BCCI Revenue Split, Says IPL Franchises Are Losing Out Under Current Format Outlook India" data-source="Outlook India" data-published="2026-12-23T17:27:20+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMikAFBVV95cUxPNjVTZkw0YUhoM3Z5TVN5azY1RFVRMl9IODR0T2k5b0p1S1dhZ21rMV9MSDFLQ0xzMDQ4MjFKT0g0TW9EV3diUmxGZl81UGF3VjJtaElnUk5fU2YzTkl2dmFyMFg1OXZ0bFRYQ001eUpBUkVkUTJmQ3JWNndfNnNBYV8xSjN0VVhUcHg3MXBfdEvSAZ4BQVVfeXFMTThWWXJhX2I3dUNuR0VYVXp0WGYwRUF2SFFnaU9GSGpfcm9hbzFiRGsyYV9vbHZPUVAyNktNaGxlZGxQZkJnN2J2VWsxOWNmN0c0SEwzTG5QcGxzV01QQkNOVmJkejl2dWpGS1lzeDNKdVYtQVluMnFIS3R2cVZaNTR4MkNBR3ZyVE5OX3Bndjd4NWlLR1NJclY3Z00waVE?oc=5" target="_blank" rel="noopener">Lalit Modi Questions BCCI Revenue Split, Says IPL Franchises Are Losing Out Under Current Format - Outlook India</a>
+          <p class="summary">Lalit Modi Questions BCCI Revenue Split, Says IPL Franchises Are Losing Out Under Current Format Outlook India</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxPNjVTZkw0YUhoM3Z5TVN5azY1RFVRMl9IODR0T2k5b0p1S1dhZ21rMV9MSDFLQ0xzMDQ4MjFKT0g0TW9EV3diUmxGZl81UGF3VjJtaElnUk5fU2YzTkl2dmFyMFg1OXZ0bFRYQ001eUpBUkVkUTJmQ3JWNndfNnNBYV8xSjN0VVhUcHg3MXBfdEvSAZ4BQVVfeXFMTThWWXJhX2I3dUNuR0VYVXp0WGYwRUF2SFFnaU9GSGpfcm9hbzFiRGsyYV9vbHZPUVAyNktNaGxlZGxQZkJnN2J2VWsxOWNmN0c0SEwzTG5QcGxzV01QQkNOVmJkejl2dWpGS1lzeDNKdVYtQVluMnFIS3R2cVZaNTR4MkNBR3ZyVE5OX3Bndjd4NWlLR1NJclY3Z00waVE?oc=5" target="_blank" rel="noopener">Outlook India</a> &middot; <span class="pubdate">23 Dec, 17:27</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Lalit Modi Questions BCCI Revenue Split, Says IPL Franchises Are Losing Out Under Current Format - Outlook India" data-url="https://news.google.com/rss/articles/CBMikAFBVV95cUxPNjVTZkw0YUhoM3Z5TVN5azY1RFVRMl9IODR0T2k5b0p1S1dhZ21rMV9MSDFLQ0xzMDQ4MjFKT0g0TW9EV3diUmxGZl81UGF3VjJtaElnUk5fU2YzTkl2dmFyMFg1OXZ0bFRYQ001eUpBUkVkUTJmQ3JWNndfNnNBYV8xSjN0VVhUcHg3MXBfdEvSAZ4BQVVfeXFMTThWWXJhX2I3dUNuR0VYVXp0WGYwRUF2SFFnaU9GSGpfcm9hbzFiRGsyYV9vbHZPUVAyNktNaGxlZGxQZkJnN2J2VWsxOWNmN0c0SEwzTG5QcGxzV01QQkNOVmJkejl2dWpGS1lzeDNKdVYtQVluMnFIS3R2cVZaNTR4MkNBR3ZyVE5OX3Bndjd4NWlLR1NJclY3Z00waVE?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="rajasthan_royals">
+        <h2>Rajasthan Royals</h2>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMi0wFBVV95cUxQaEdseW1KY1RjWkl0RlhseHpOSTROSHpZZzBvT0FKY1NQZFBzcjBqRUp1ek9mYVJ2QXdHcUg5STRtRGctX3RHMTNoMEIxd3R6bXdJVDBCT2RaYlZaMUJTS1ZaOXR3TjdoZFRkNkFLcGtHVG9sc2M4SDUzdmJHaHNWT0ZhRW50OUpRS2ZockdZN2M0X3hESHAwV3hkNkNVTnZWOVpyU1FITm1ESGlDMnU4cG5ndUVKM3VacllnNVJpckdKM1o1R1JmeVZ5RGhQd200Y1VN?oc=5" data-title="&quot;Every Player Dreams Of IPL&quot;: Nahid Rana Reacts To Rs 15 Crore Rajasthan Royals Deal - NDTV Sports" data-summary="&quot;Every Player Dreams Of IPL&quot;: Nahid Rana Reacts To Rs 15 Crore Rajasthan Royals Deal NDTV Sports" data-source="NDTV Sports" data-published="2026-12-24T13:40:58+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMi0wFBVV95cUxQaEdseW1KY1RjWkl0RlhseHpOSTROSHpZZzBvT0FKY1NQZFBzcjBqRUp1ek9mYVJ2QXdHcUg5STRtRGctX3RHMTNoMEIxd3R6bXdJVDBCT2RaYlZaMUJTS1ZaOXR3TjdoZFRkNkFLcGtHVG9sc2M4SDUzdmJHaHNWT0ZhRW50OUpRS2ZockdZN2M0X3hESHAwV3hkNkNVTnZWOVpyU1FITm1ESGlDMnU4cG5ndUVKM3VacllnNVJpckdKM1o1R1JmeVZ5RGhQd200Y1VN?oc=5" target="_blank" rel="noopener">&quot;Every Player Dreams Of IPL&quot;: Nahid Rana Reacts To Rs 15 Crore Rajasthan Royals Deal - NDTV Sports</a>
+          <p class="summary">&quot;Every Player Dreams Of IPL&quot;: Nahid Rana Reacts To Rs 15 Crore Rajasthan Royals Deal NDTV Sports</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMi0wFBVV95cUxQaEdseW1KY1RjWkl0RlhseHpOSTROSHpZZzBvT0FKY1NQZFBzcjBqRUp1ek9mYVJ2QXdHcUg5STRtRGctX3RHMTNoMEIxd3R6bXdJVDBCT2RaYlZaMUJTS1ZaOXR3TjdoZFRkNkFLcGtHVG9sc2M4SDUzdmJHaHNWT0ZhRW50OUpRS2ZockdZN2M0X3hESHAwV3hkNkNVTnZWOVpyU1FITm1ESGlDMnU4cG5ndUVKM3VacllnNVJpckdKM1o1R1JmeVZ5RGhQd200Y1VN?oc=5" target="_blank" rel="noopener">NDTV Sports</a> &middot; <span class="pubdate">24 Dec, 13:40</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="&quot;Every Player Dreams Of IPL&quot;: Nahid Rana Reacts To Rs 15 Crore Rajasthan Royals Deal - NDTV Sports" data-url="https://news.google.com/rss/articles/CBMi0wFBVV95cUxQaEdseW1KY1RjWkl0RlhseHpOSTROSHpZZzBvT0FKY1NQZFBzcjBqRUp1ek9mYVJ2QXdHcUg5STRtRGctX3RHMTNoMEIxd3R6bXdJVDBCT2RaYlZaMUJTS1ZaOXR3TjdoZFRkNkFLcGtHVG9sc2M4SDUzdmJHaHNWT0ZhRW50OUpRS2ZockdZN2M0X3hESHAwV3hkNkNVTnZWOVpyU1FITm1ESGlDMnU4cG5ndUVKM3VacllnNVJpckdKM1o1R1JmeVZ5RGhQd200Y1VN?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMioAFBVV95cUxQOGh6enlSRGFmWGhLMGNBWEN6SlBOQWt1aUZucmMtdjZ3OXhJa1VuZUNmcS03Qk9Yak9qT25EakN1aUwyOVRVcEozMlFpbW1hX0hGNHJ6MUZrQ1hBTDRjdjdDN2g5WjR2QnJPZ2RteTAyeG9tZjZfc19aeDRpMFZldUh3TFBhMGV1T054Q1E1U2FIWVZkX0xFSlFGOTU0Vko0?oc=5" data-title="Highlights: Sunrisers Hyderabad vs Rajasthan Royals | Eliminator | TATA IPL 2026 - Cricbuzz" data-summary="Highlights: Sunrisers Hyderabad vs Rajasthan Royals | Eliminator | TATA IPL 2026 Cricbuzz" data-source="Cricbuzz" data-published="2026-12-24T12:23:28+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMioAFBVV95cUxQOGh6enlSRGFmWGhLMGNBWEN6SlBOQWt1aUZucmMtdjZ3OXhJa1VuZUNmcS03Qk9Yak9qT25EakN1aUwyOVRVcEozMlFpbW1hX0hGNHJ6MUZrQ1hBTDRjdjdDN2g5WjR2QnJPZ2RteTAyeG9tZjZfc19aeDRpMFZldUh3TFBhMGV1T054Q1E1U2FIWVZkX0xFSlFGOTU0Vko0?oc=5" target="_blank" rel="noopener">Highlights: Sunrisers Hyderabad vs Rajasthan Royals | Eliminator | TATA IPL 2026 - Cricbuzz</a>
+          <p class="summary">Highlights: Sunrisers Hyderabad vs Rajasthan Royals | Eliminator | TATA IPL 2026 Cricbuzz</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMioAFBVV95cUxQOGh6enlSRGFmWGhLMGNBWEN6SlBOQWt1aUZucmMtdjZ3OXhJa1VuZUNmcS03Qk9Yak9qT25EakN1aUwyOVRVcEozMlFpbW1hX0hGNHJ6MUZrQ1hBTDRjdjdDN2g5WjR2QnJPZ2RteTAyeG9tZjZfc19aeDRpMFZldUh3TFBhMGV1T054Q1E1U2FIWVZkX0xFSlFGOTU0Vko0?oc=5" target="_blank" rel="noopener">Cricbuzz</a> &middot; <span class="pubdate">24 Dec, 12:23</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Highlights: Sunrisers Hyderabad vs Rajasthan Royals | Eliminator | TATA IPL 2026 - Cricbuzz" data-url="https://news.google.com/rss/articles/CBMioAFBVV95cUxQOGh6enlSRGFmWGhLMGNBWEN6SlBOQWt1aUZucmMtdjZ3OXhJa1VuZUNmcS03Qk9Yak9qT25EakN1aUwyOVRVcEozMlFpbW1hX0hGNHJ6MUZrQ1hBTDRjdjdDN2g5WjR2QnJPZ2RteTAyeG9tZjZfc19aeDRpMFZldUh3TFBhMGV1T054Q1E1U2FIWVZkX0xFSlFGOTU0Vko0?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMixwFBVV95cUxPeWowbkZDQ2NjZDNkQWI4V1Yya2VpVVBkNGptUW9uMTJkWXVIeUNnTE15ek1EU0J3MGR5eHdwODNOY0pMOGc1UEs2b0RKOW5rTFVfYzBXWEt6MFZfeV9TZm9NX0JMd3RJcl9HOHJDa3V0OVpyQlYzSWFsdjU4SnVJbzI2Q0xJUVJNbGppUFlRUjBKUnN3aGJTVmpDdE45LUJhWWtrR1pROEVZUUJHMzdlYjFZaW81MkhIdEp4cWRackszOWVRMDBr0gHMAUFVX3lxTE5kcHFJQTFUdFprV200U1VwU292TjRMTENjVHk2TTVOeUJXSXdyS0tHMFJyakVsNDBGNkc0S09DYlp2M1VyR0d0dFpEX29ydkozYjJ2RG9mOWtpTlZvVjlLbUozYVR3TlJ4dXV3WGNqOW0ybkN5cXRXb0M5aldJR1BhR3NqOXFVdGZSYndCX0kyUm1POUV2LXdiMFVOR1lOd2J3WEF4dy1ENnd6em9NejhneWdwb2RKbGFhTkhwMFJJUU83ZDF4N28zRVpWbg?oc=5" data-title="Nahid Rana&#x27;s Price Tag No Concern For Rajasthan Royals, Kumar Sangakkara Explains Why - News18" data-summary="Nahid Rana&#x27;s Price Tag No Concern For Rajasthan Royals, Kumar Sangakkara Explains Why News18" data-source="News18" data-published="2026-12-24T11:50:07+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMixwFBVV95cUxPeWowbkZDQ2NjZDNkQWI4V1Yya2VpVVBkNGptUW9uMTJkWXVIeUNnTE15ek1EU0J3MGR5eHdwODNOY0pMOGc1UEs2b0RKOW5rTFVfYzBXWEt6MFZfeV9TZm9NX0JMd3RJcl9HOHJDa3V0OVpyQlYzSWFsdjU4SnVJbzI2Q0xJUVJNbGppUFlRUjBKUnN3aGJTVmpDdE45LUJhWWtrR1pROEVZUUJHMzdlYjFZaW81MkhIdEp4cWRackszOWVRMDBr0gHMAUFVX3lxTE5kcHFJQTFUdFprV200U1VwU292TjRMTENjVHk2TTVOeUJXSXdyS0tHMFJyakVsNDBGNkc0S09DYlp2M1VyR0d0dFpEX29ydkozYjJ2RG9mOWtpTlZvVjlLbUozYVR3TlJ4dXV3WGNqOW0ybkN5cXRXb0M5aldJR1BhR3NqOXFVdGZSYndCX0kyUm1POUV2LXdiMFVOR1lOd2J3WEF4dy1ENnd6em9NejhneWdwb2RKbGFhTkhwMFJJUU83ZDF4N28zRVpWbg?oc=5" target="_blank" rel="noopener">Nahid Rana&#x27;s Price Tag No Concern For Rajasthan Royals, Kumar Sangakkara Explains Why - News18</a>
+          <p class="summary">Nahid Rana&#x27;s Price Tag No Concern For Rajasthan Royals, Kumar Sangakkara Explains Why News18</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMixwFBVV95cUxPeWowbkZDQ2NjZDNkQWI4V1Yya2VpVVBkNGptUW9uMTJkWXVIeUNnTE15ek1EU0J3MGR5eHdwODNOY0pMOGc1UEs2b0RKOW5rTFVfYzBXWEt6MFZfeV9TZm9NX0JMd3RJcl9HOHJDa3V0OVpyQlYzSWFsdjU4SnVJbzI2Q0xJUVJNbGppUFlRUjBKUnN3aGJTVmpDdE45LUJhWWtrR1pROEVZUUJHMzdlYjFZaW81MkhIdEp4cWRackszOWVRMDBr0gHMAUFVX3lxTE5kcHFJQTFUdFprV200U1VwU292TjRMTENjVHk2TTVOeUJXSXdyS0tHMFJyakVsNDBGNkc0S09DYlp2M1VyR0d0dFpEX29ydkozYjJ2RG9mOWtpTlZvVjlLbUozYVR3TlJ4dXV3WGNqOW0ybkN5cXRXb0M5aldJR1BhR3NqOXFVdGZSYndCX0kyUm1POUV2LXdiMFVOR1lOd2J3WEF4dy1ENnd6em9NejhneWdwb2RKbGFhTkhwMFJJUU83ZDF4N28zRVpWbg?oc=5" target="_blank" rel="noopener">News18</a> &middot; <span class="pubdate">24 Dec, 11:50</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Nahid Rana&#x27;s Price Tag No Concern For Rajasthan Royals, Kumar Sangakkara Explains Why - News18" data-url="https://news.google.com/rss/articles/CBMixwFBVV95cUxPeWowbkZDQ2NjZDNkQWI4V1Yya2VpVVBkNGptUW9uMTJkWXVIeUNnTE15ek1EU0J3MGR5eHdwODNOY0pMOGc1UEs2b0RKOW5rTFVfYzBXWEt6MFZfeV9TZm9NX0JMd3RJcl9HOHJDa3V0OVpyQlYzSWFsdjU4SnVJbzI2Q0xJUVJNbGppUFlRUjBKUnN3aGJTVmpDdE45LUJhWWtrR1pROEVZUUJHMzdlYjFZaW81MkhIdEp4cWRackszOWVRMDBr0gHMAUFVX3lxTE5kcHFJQTFUdFprV200U1VwU292TjRMTENjVHk2TTVOeUJXSXdyS0tHMFJyakVsNDBGNkc0S09DYlp2M1VyR0d0dFpEX29ydkozYjJ2RG9mOWtpTlZvVjlLbUozYVR3TlJ4dXV3WGNqOW0ybkN5cXRXb0M5aldJR1BhR3NqOXFVdGZSYndCX0kyUm1POUV2LXdiMFVOR1lOd2J3WEF4dy1ENnd6em9NejhneWdwb2RKbGFhTkhwMFJJUU83ZDF4N28zRVpWbg?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMilwJBVV95cUxNdXJiaVNkMnY2Qkt0WENjWk5pZTdPMWhHN25pZTdZMFVrQnZlLWVqcjJzX0FiLTRiSTZKdUxTOXlvNF8xV0pQcXJva1F5TGFFZ2JqVmkxQXpkS0dEUEV0SkZFOFRzWVRIX2NiY3UtdWQ3WGZTclpjTjNEdlZ2R2dYYXlOb3FYbnJDemt0NTVQUnhrTkhCMVhBMHhKOXFEV19Sejl1MFIyS1hXenJrTEJiWk9FRW4zZzNDRldKTG5BZ1BHODVaMVF0ZThLV0p3OU9hMmtrcWMybXZkbklWck5oMzloYkpoUHpuT3Vid3pUWEVEdFFIbEk1Wnl5MjcxazBxak1VU29hUHhxNlBNd1J0Z1NoaU81ZE3SAZwCQVVfeXFMTldWZ2ROTHZEdUlPY0ctQ3JIN3M1aEcyM04tWlUzUnlvd291YjBtNVpPdVVzT3pxRVp0cllYRGptT0l5NzF6SGkwVE14dHRndkpVMjZKYXNuMFZkTU9ORnpmbF9RalpBWHRRM0xYQzBBbU0xdTJnWlFVcGVUb3VaQXdIRTJpNHRGREthb0w5MFZ2cmZnWllMV2QtdGlFWkFOVGVQYzh2dndUam5SYlp0aF9BNUdIOWtYX1JCUnoyZVBBbjRPSGdTWkdmUGlsOHI0VTRZU3UwS2U5bDRvT2J2UDh1MC1WcnFVVkpPNUFHb0dMTTUwdFVFX0sycl8zZXFfaDdzOXBLSGRwV21EZVRWVmVBcnR2QkZBRjQ1VUw?oc=5" data-title="‘Every player dreams of playing in the IPL’: Nahid Rana opens up on Rs 15 crore Rajasthan Royals deal - The Times of India" data-summary="‘Every player dreams of playing in the IPL’: Nahid Rana opens up on Rs 15 crore Rajasthan Royals deal The Times of India" data-source="The Times of India" data-published="2026-12-24T10:08:00+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMilwJBVV95cUxNdXJiaVNkMnY2Qkt0WENjWk5pZTdPMWhHN25pZTdZMFVrQnZlLWVqcjJzX0FiLTRiSTZKdUxTOXlvNF8xV0pQcXJva1F5TGFFZ2JqVmkxQXpkS0dEUEV0SkZFOFRzWVRIX2NiY3UtdWQ3WGZTclpjTjNEdlZ2R2dYYXlOb3FYbnJDemt0NTVQUnhrTkhCMVhBMHhKOXFEV19Sejl1MFIyS1hXenJrTEJiWk9FRW4zZzNDRldKTG5BZ1BHODVaMVF0ZThLV0p3OU9hMmtrcWMybXZkbklWck5oMzloYkpoUHpuT3Vid3pUWEVEdFFIbEk1Wnl5MjcxazBxak1VU29hUHhxNlBNd1J0Z1NoaU81ZE3SAZwCQVVfeXFMTldWZ2ROTHZEdUlPY0ctQ3JIN3M1aEcyM04tWlUzUnlvd291YjBtNVpPdVVzT3pxRVp0cllYRGptT0l5NzF6SGkwVE14dHRndkpVMjZKYXNuMFZkTU9ORnpmbF9RalpBWHRRM0xYQzBBbU0xdTJnWlFVcGVUb3VaQXdIRTJpNHRGREthb0w5MFZ2cmZnWllMV2QtdGlFWkFOVGVQYzh2dndUam5SYlp0aF9BNUdIOWtYX1JCUnoyZVBBbjRPSGdTWkdmUGlsOHI0VTRZU3UwS2U5bDRvT2J2UDh1MC1WcnFVVkpPNUFHb0dMTTUwdFVFX0sycl8zZXFfaDdzOXBLSGRwV21EZVRWVmVBcnR2QkZBRjQ1VUw?oc=5" target="_blank" rel="noopener">‘Every player dreams of playing in the IPL’: Nahid Rana opens up on Rs 15 crore Rajasthan Royals deal - The Times of India</a>
+          <p class="summary">‘Every player dreams of playing in the IPL’: Nahid Rana opens up on Rs 15 crore Rajasthan Royals deal The Times of India</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMilwJBVV95cUxNdXJiaVNkMnY2Qkt0WENjWk5pZTdPMWhHN25pZTdZMFVrQnZlLWVqcjJzX0FiLTRiSTZKdUxTOXlvNF8xV0pQcXJva1F5TGFFZ2JqVmkxQXpkS0dEUEV0SkZFOFRzWVRIX2NiY3UtdWQ3WGZTclpjTjNEdlZ2R2dYYXlOb3FYbnJDemt0NTVQUnhrTkhCMVhBMHhKOXFEV19Sejl1MFIyS1hXenJrTEJiWk9FRW4zZzNDRldKTG5BZ1BHODVaMVF0ZThLV0p3OU9hMmtrcWMybXZkbklWck5oMzloYkpoUHpuT3Vid3pUWEVEdFFIbEk1Wnl5MjcxazBxak1VU29hUHhxNlBNd1J0Z1NoaU81ZE3SAZwCQVVfeXFMTldWZ2ROTHZEdUlPY0ctQ3JIN3M1aEcyM04tWlUzUnlvd291YjBtNVpPdVVzT3pxRVp0cllYRGptT0l5NzF6SGkwVE14dHRndkpVMjZKYXNuMFZkTU9ORnpmbF9RalpBWHRRM0xYQzBBbU0xdTJnWlFVcGVUb3VaQXdIRTJpNHRGREthb0w5MFZ2cmZnWllMV2QtdGlFWkFOVGVQYzh2dndUam5SYlp0aF9BNUdIOWtYX1JCUnoyZVBBbjRPSGdTWkdmUGlsOHI0VTRZU3UwS2U5bDRvT2J2UDh1MC1WcnFVVkpPNUFHb0dMTTUwdFVFX0sycl8zZXFfaDdzOXBLSGRwV21EZVRWVmVBcnR2QkZBRjQ1VUw?oc=5" target="_blank" rel="noopener">The Times of India</a> &middot; <span class="pubdate">24 Dec, 10:08</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="‘Every player dreams of playing in the IPL’: Nahid Rana opens up on Rs 15 crore Rajasthan Royals deal - The Times of India" data-url="https://news.google.com/rss/articles/CBMilwJBVV95cUxNdXJiaVNkMnY2Qkt0WENjWk5pZTdPMWhHN25pZTdZMFVrQnZlLWVqcjJzX0FiLTRiSTZKdUxTOXlvNF8xV0pQcXJva1F5TGFFZ2JqVmkxQXpkS0dEUEV0SkZFOFRzWVRIX2NiY3UtdWQ3WGZTclpjTjNEdlZ2R2dYYXlOb3FYbnJDemt0NTVQUnhrTkhCMVhBMHhKOXFEV19Sejl1MFIyS1hXenJrTEJiWk9FRW4zZzNDRldKTG5BZ1BHODVaMVF0ZThLV0p3OU9hMmtrcWMybXZkbklWck5oMzloYkpoUHpuT3Vid3pUWEVEdFFIbEk1Wnl5MjcxazBxak1VU29hUHhxNlBNd1J0Z1NoaU81ZE3SAZwCQVVfeXFMTldWZ2ROTHZEdUlPY0ctQ3JIN3M1aEcyM04tWlUzUnlvd291YjBtNVpPdVVzT3pxRVp0cllYRGptT0l5NzF6SGkwVE14dHRndkpVMjZKYXNuMFZkTU9ORnpmbF9RalpBWHRRM0xYQzBBbU0xdTJnWlFVcGVUb3VaQXdIRTJpNHRGREthb0w5MFZ2cmZnWllMV2QtdGlFWkFOVGVQYzh2dndUam5SYlp0aF9BNUdIOWtYX1JCUnoyZVBBbjRPSGdTWkdmUGlsOHI0VTRZU3UwS2U5bDRvT2J2UDh1MC1WcnFVVkpPNUFHb0dMTTUwdFVFX0sycl8zZXFfaDdzOXBLSGRwV21EZVRWVmVBcnR2QkZBRjQ1VUw?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="cricket">
+        <h2>Cricket</h2>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1568231.html?ex_cid=OTC-RSS" data-title="Asa Tribe a doubt for Centurion Test" data-summary="He missed England&#x27;s Christmas eve training session because of illness" data-source="ESPNcricinfo" data-published="2026-12-24T13:34:31+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1568231.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Asa Tribe a doubt for Centurion Test</a>
+          <p class="summary">He missed England&#x27;s Christmas eve training session because of illness</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1568231.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">24 Dec, 13:34</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Asa Tribe a doubt for Centurion Test" data-url="https://www.cricinfo.com/ci/content/story/1568231.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1568233.html?ex_cid=OTC-RSS" data-title="Sri Lanka bowl, make three changes against unchanged India" data-summary="Jayawardena, Chameera, and Viyaskanth came in for Nissanka, Theekshana, and Wickramasinghe" data-source="ESPNcricinfo" data-published="2026-12-24T13:30:48+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1568233.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Sri Lanka bowl, make three changes against unchanged India</a>
+          <p class="summary">Jayawardena, Chameera, and Viyaskanth came in for Nissanka, Theekshana, and Wickramasinghe</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1568233.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">24 Dec, 13:30</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Sri Lanka bowl, make three changes against unchanged India" data-url="https://www.cricinfo.com/ci/content/story/1568233.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1568227.html?ex_cid=OTC-RSS" data-title="Rizvi breaks Gaikwad&#x27;s record by smashing 17 sixes in blazing ton" data-summary="He made 159 off 82 balls and is now the batter with the most sixes in an innings in the Vijay Hazare Trophy" data-source="ESPNcricinfo" data-published="2026-12-24T11:41:55+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1568227.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Rizvi breaks Gaikwad&#x27;s record by smashing 17 sixes in blazing ton</a>
+          <p class="summary">He made 159 off 82 balls and is now the batter with the most sixes in an innings in the Vijay Hazare Trophy</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1568227.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">24 Dec, 11:41</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Rizvi breaks Gaikwad&#x27;s record by smashing 17 sixes in blazing ton" data-url="https://www.cricinfo.com/ci/content/story/1568227.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1568216.html?ex_cid=OTC-RSS" data-title="Warner joins Rawalpindiz in one-year deal worth USD 400,000" data-summary="Warner played for Karachi Kings in the last two PSL seasons" data-source="ESPNcricinfo" data-published="2026-12-24T10:04:15+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1568216.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Warner joins Rawalpindiz in one-year deal worth USD 400,000</a>
+          <p class="summary">Warner played for Karachi Kings in the last two PSL seasons</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1568216.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">24 Dec, 10:04</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Warner joins Rawalpindiz in one-year deal worth USD 400,000" data-url="https://www.cricinfo.com/ci/content/story/1568216.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="sport">
+        <h2>Sport</h2>
+        <article class="story" data-id="https://www.skysports.com/football/news/12040/13626472/man-utd-bottom-of-the-premier-league-at-christmas-a-reverse-leicester-where-bad-decisions-made-the-impossible-possible" data-title="Bottom at Christmas: How Man Utd are pulling off the reverse Leicester" data-summary="Manchester United, one of the biggest football clubs in the world, are bottom of the Premier League table at Christmas. Adam Bate looks at the incredible decline that has made the impossible possible at Old Trafford and whether this slump can really continue... Rock bottom. It has been said so often. New low. Old cliché. But now it is literally true. Fifty-two years since relegation. Ninety since being bottom at Christmas. Pound for pound, has there ever been a worse football team?" data-source="Sky Sports" data-published="2026-12-24T13:30:00+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.skysports.com/football/news/12040/13626472/man-utd-bottom-of-the-premier-league-at-christmas-a-reverse-leicester-where-bad-decisions-made-the-impossible-possible" target="_blank" rel="noopener">Bottom at Christmas: How Man Utd are pulling off the reverse Leicester</a>
+          <p class="summary">Manchester United, one of the biggest football clubs in the world, are bottom of the Premier League table at Christmas. Adam Bate looks at the incredible decline that has made the impossible possible at Old Trafford and whether this slump can really continue... Rock bottom. It has been said so often. New low. Old cliché. But now it is literally true. Fifty-two years since relegation. Ninety since being bottom at Christmas. Pound for pound, has there ever been a worse football team?</p>
+          <span class="source"><a href="https://www.skysports.com/football/news/12040/13626472/man-utd-bottom-of-the-premier-league-at-christmas-a-reverse-leicester-where-bad-decisions-made-the-impossible-possible" target="_blank" rel="noopener">Sky Sports</a> &middot; <span class="pubdate">24 Dec, 13:30</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Bottom at Christmas: How Man Utd are pulling off the reverse Leicester" data-url="https://www.skysports.com/football/news/12040/13626472/man-utd-bottom-of-the-premier-league-at-christmas-a-reverse-leicester-where-bad-decisions-made-the-impossible-possible">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/sport/cricket/articles/ck0eenxq137jo?at_medium=RSS&amp;at_campaign=rss" data-title="Tribe doubtful for Test after missing training" data-summary="Asa Tribe missed England training on Thursday and is a doubt to play in the second Test against South Africa, which begins on Boxing Day. Tribe made his debut in the first Test because wicketkeeper Jamie Smith was unwell. The 22-year-old marked his bow with an impressive half-century in the first innings of England&#x27;s win in Johannesburg. That appeared to leave England with a selection dilemma for the second Test at Centurion Park." data-source="BBC News" data-published="2026-12-24T13:26:21+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/sport/cricket/articles/ck0eenxq137jo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Tribe doubtful for Test after missing training</a>
+          <p class="summary">Asa Tribe missed England training on Thursday and is a doubt to play in the second Test against South Africa, which begins on Boxing Day. Tribe made his debut in the first Test because wicketkeeper Jamie Smith was unwell. The 22-year-old marked his bow with an impressive half-century in the first innings of England&#x27;s win in Johannesburg. That appeared to leave England with a selection dilemma for the second Test at Centurion Park.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/sport/cricket/articles/ck0eenxq137jo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">24 Dec, 13:26</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Tribe doubtful for Test after missing training" data-url="https://www.bbc.co.uk/sport/cricket/articles/ck0eenxq137jo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.skysports.com/cricket/news/12040/13627272/south-africa-vs-england-cricket-asa-tribe-a-doubt-for-second-test-at-centurion-from-boxing-day-due-to-illness" data-title="Tribe a doubt for England&#x27;s Boxing Day Test against South Africa" data-summary="Jamie Smith could return to England team at SuperSport Park , live on Sky Sports from Saturday (8am first ball) after unwell Asa Tribe misses Thursday training; with Jordan Cox excelling behind the stumps in Johannesburg, could comeback for Smith be as specialist batter? Asa Tribe is a doubt for England&#x27;s second Test against South Africa from Boxing Day - a situation that could ease a selection dilemma for the tourists." data-source="Sky Sports" data-published="2026-12-24T13:15:00+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.skysports.com/cricket/news/12040/13627272/south-africa-vs-england-cricket-asa-tribe-a-doubt-for-second-test-at-centurion-from-boxing-day-due-to-illness" target="_blank" rel="noopener">Tribe a doubt for England&#x27;s Boxing Day Test against South Africa</a>
+          <p class="summary">Jamie Smith could return to England team at SuperSport Park , live on Sky Sports from Saturday (8am first ball) after unwell Asa Tribe misses Thursday training; with Jordan Cox excelling behind the stumps in Johannesburg, could comeback for Smith be as specialist batter? Asa Tribe is a doubt for England&#x27;s second Test against South Africa from Boxing Day - a situation that could ease a selection dilemma for the tourists.</p>
+          <span class="source"><a href="https://www.skysports.com/cricket/news/12040/13627272/south-africa-vs-england-cricket-asa-tribe-a-doubt-for-second-test-at-centurion-from-boxing-day-due-to-illness" target="_blank" rel="noopener">Sky Sports</a> &middot; <span class="pubdate">24 Dec, 13:15</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Tribe a doubt for England&#x27;s Boxing Day Test against South Africa" data-url="https://www.skysports.com/cricket/news/12040/13627272/south-africa-vs-england-cricket-asa-tribe-a-doubt-for-second-test-at-centurion-from-boxing-day-due-to-illness">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/sport/rugby-union/articles/cqvggxk33k30o?at_medium=RSS&amp;at_campaign=rss" data-title="Saracens sign England and Lions prop Sinckler" data-summary="Saracens have signed England and British and Irish Lions tight-head prop Kyle Sinckler from Toulon on a one-year deal for the 2027-2028 season. The 33-year-old spent four seasons with Bristol Bears, including helping them win their first European Challenge Cup title, before moving to France in 2024. Sinckler has made 68 England appearances, winning two Six Nations titles, and was part of the sides that reached the 2019 World Cup final and secured a third-place finish in 2023." data-source="BBC News" data-published="2026-12-24T13:17:18+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/sport/rugby-union/articles/cqvggxk33k30o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Saracens sign England and Lions prop Sinckler</a>
+          <p class="summary">Saracens have signed England and British and Irish Lions tight-head prop Kyle Sinckler from Toulon on a one-year deal for the 2027-2028 season. The 33-year-old spent four seasons with Bristol Bears, including helping them win their first European Challenge Cup title, before moving to France in 2024. Sinckler has made 68 England appearances, winning two Six Nations titles, and was part of the sides that reached the 2019 World Cup final and secured a third-place finish in 2023.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/sport/rugby-union/articles/cqvggxk33k30o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">24 Dec, 13:17</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Saracens sign England and Lions prop Sinckler" data-url="https://www.bbc.co.uk/sport/rugby-union/articles/cqvggxk33k30o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="india">
+        <h2>India News</h2>
+        <article class="story" data-id="https://www.hindustantimes.com/india-news/delhi-court-dismisses-plea-seeking-fir-against-assam-cm-himanta-sarma-over-alleged-hate-speech-101798118007816.html" data-title="Delhi court dismisses plea seeking FIR against Assam CM Sarma over alleged hate speech" data-summary="In a relief to Assam Chief Minister Himanta Biswa Sarma , a Delhi court on Thursday dismissed a complaint seeking lodging of an FIR against him for alleged hate speech during the 2025 Delhi Assembly election campaign, saying no commission of a cognisable offence is disclosed. Additional Chief Judicial Magistrate Vinod Joshi was hearing an application under Section 175(3) of the Bharatiya Nagarik Suraksha Sanhita or BNSS (a magistrate&#x27;s power to order a police investigation)." data-source="Hindustan Times" data-published="2026-12-24T13:57:01+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://www.hindustantimes.com/india-news/delhi-court-dismisses-plea-seeking-fir-against-assam-cm-himanta-sarma-over-alleged-hate-speech-101798118007816.html" target="_blank" rel="noopener">Delhi court dismisses plea seeking FIR against Assam CM Sarma over alleged hate speech</a>
+          <p class="summary">In a relief to Assam Chief Minister Himanta Biswa Sarma , a Delhi court on Thursday dismissed a complaint seeking lodging of an FIR against him for alleged hate speech during the 2025 Delhi Assembly election campaign, saying no commission of a cognisable offence is disclosed. Additional Chief Judicial Magistrate Vinod Joshi was hearing an application under Section 175(3) of the Bharatiya Nagarik Suraksha Sanhita or BNSS (a magistrate&#x27;s power to order a police investigation).</p>
+          <span class="source"><a href="https://www.hindustantimes.com/india-news/delhi-court-dismisses-plea-seeking-fir-against-assam-cm-himanta-sarma-over-alleged-hate-speech-101798118007816.html" target="_blank" rel="noopener">Hindustan Times</a> &middot; <span class="pubdate">24 Dec, 13:57</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Delhi court dismisses plea seeking FIR against Assam CM Sarma over alleged hate speech" data-url="https://www.hindustantimes.com/india-news/delhi-court-dismisses-plea-seeking-fir-against-assam-cm-himanta-sarma-over-alleged-hate-speech-101798118007816.html">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://timesofindia.indiatimes.com/world/us/indian-origin-man-gurpreet-singhs-death-sentence-upheld-by-ohio-supreme-court-convicted-of-killing-wife-3-family-members-in-2019-will-he-face-the-death-penalty-despite-ohios-pause-on-executions-since-2018/articleshow/137017850.cms" data-title="Indian-origin man Gurpreet Singh&#x27;s death sentence upheld by Ohio Supreme Court; convicted of killing wife, 3 family members in 2019. Will he face the death penalty despite Ohio&#x27;s pause on executions since 2018?" data-summary="" data-source="Times of India" data-published="2026-12-24T13:43:02+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://timesofindia.indiatimes.com/world/us/indian-origin-man-gurpreet-singhs-death-sentence-upheld-by-ohio-supreme-court-convicted-of-killing-wife-3-family-members-in-2019-will-he-face-the-death-penalty-despite-ohios-pause-on-executions-since-2018/articleshow/137017850.cms" target="_blank" rel="noopener">Indian-origin man Gurpreet Singh&#x27;s death sentence upheld by Ohio Supreme Court; convicted of killing wife, 3 family members in 2019. Will he face the death penalty despite Ohio&#x27;s pause on executions since 2018?</a>
+          <p class="summary"></p>
+          <span class="source"><a href="https://timesofindia.indiatimes.com/world/us/indian-origin-man-gurpreet-singhs-death-sentence-upheld-by-ohio-supreme-court-convicted-of-killing-wife-3-family-members-in-2019-will-he-face-the-death-penalty-despite-ohios-pause-on-executions-since-2018/articleshow/137017850.cms" target="_blank" rel="noopener">Times of India</a> &middot; <span class="pubdate">24 Dec, 13:43</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Indian-origin man Gurpreet Singh&#x27;s death sentence upheld by Ohio Supreme Court; convicted of killing wife, 3 family members in 2019. Will he face the death penalty despite Ohio&#x27;s pause on executions since 2018?" data-url="https://timesofindia.indiatimes.com/world/us/indian-origin-man-gurpreet-singhs-death-sentence-upheld-by-ohio-supreme-court-convicted-of-killing-wife-3-family-members-in-2019-will-he-face-the-death-penalty-despite-ohios-pause-on-executions-since-2018/articleshow/137017850.cms">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/crq8lngkyzndo?at_medium=RSS&amp;at_campaign=rss" data-title="The doctor taking on India&#x27;s healthcare giants to save children" data-summary="Outside a hotel lift in Delhi recently, Dr Sivaranjani Santosh gets a surprise. A man, accompanied by his son and a friend, recognises her and stops her. He is a doctor himself, he tells her. There are greetings, excited chatter and requests for selfies. It is not quite the reception one expects for a modest paediatrician. But Dr Santosh is no longer just a doctor treating children." data-source="BBC News" data-published="2026-12-23T22:54:43+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/crq8lngkyzndo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">The doctor taking on India&#x27;s healthcare giants to save children</a>
+          <p class="summary">Outside a hotel lift in Delhi recently, Dr Sivaranjani Santosh gets a surprise. A man, accompanied by his son and a friend, recognises her and stops her. He is a doctor himself, he tells her. There are greetings, excited chatter and requests for selfies. It is not quite the reception one expects for a modest paediatrician. But Dr Santosh is no longer just a doctor treating children.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/crq8lngkyzndo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">23 Dec, 22:54</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="The doctor taking on India&#x27;s healthcare giants to save children" data-url="https://www.bbc.co.uk/news/articles/crq8lngkyzndo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.hindustantimes.com/india-news/total-opacity-arbitrariness-delhi-hc-judge-girish-kathpalia-slams-collegium-system-101798120395142.html" data-title="‘Total opacity, arbitrariness’: Delhi HC judge Girish Kathpalia slams collegium system" data-summary="There is total opacity and arbitrariness in the collegium system, Delhi high court judge Girish Kathpalia said on Thursday, recalling how he was superseded twice before being elevated to the High Court on his third consideration, despite a vacancy having arisen as early as November 2016, according to him." data-source="Hindustan Times" data-published="2026-12-24T13:53:14+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://www.hindustantimes.com/india-news/total-opacity-arbitrariness-delhi-hc-judge-girish-kathpalia-slams-collegium-system-101798120395142.html" target="_blank" rel="noopener">‘Total opacity, arbitrariness’: Delhi HC judge Girish Kathpalia slams collegium system</a>
+          <p class="summary">There is total opacity and arbitrariness in the collegium system, Delhi high court judge Girish Kathpalia said on Thursday, recalling how he was superseded twice before being elevated to the High Court on his third consideration, despite a vacancy having arisen as early as November 2016, according to him.</p>
+          <span class="source"><a href="https://www.hindustantimes.com/india-news/total-opacity-arbitrariness-delhi-hc-judge-girish-kathpalia-slams-collegium-system-101798120395142.html" target="_blank" rel="noopener">Hindustan Times</a> &middot; <span class="pubdate">24 Dec, 13:53</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="‘Total opacity, arbitrariness’: Delhi HC judge Girish Kathpalia slams collegium system" data-url="https://www.hindustantimes.com/india-news/total-opacity-arbitrariness-delhi-hc-judge-girish-kathpalia-slams-collegium-system-101798120395142.html">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+  </main>
+  <div id="bookmarks-view" hidden></div>
+  <footer>Built automatically from live RSS feeds &mdash; no AI-generated content.</footer>
+  <script>
+    (function () {
+      var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.section'));
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach(function (c) { c.classList.remove('active'); });
+          chip.classList.add('active');
+          var topic = chip.getAttribute('data-topic');
+          sections.forEach(function (s) {
+            s.hidden = topic !== 'all' && s.getAttribute('data-topic') !== topic;
+          });
+        });
+      });
+
+      if (navigator.share) {
+        Array.prototype.slice.call(document.querySelectorAll('.share-btn')).forEach(function (btn) {
+          btn.hidden = false;
+          btn.addEventListener('click', function () {
+            navigator.share({
+              title: btn.getAttribute('data-title'),
+              url: btn.getAttribute('data-url')
+            }).catch(function () {});
+          });
+        });
+      }
+
+      // Dark mode - persisted, applied before paint on every future load by
+      // the small script at the top of <head>; this handler just flips it.
+      var themeToggle = document.getElementById('theme-toggle');
+      function refreshThemeLabel() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeToggle.textContent = isDark ? '☀️ Light mode' : '🌙 Dark mode';
+      }
+      refreshThemeLabel();
+      themeToggle.addEventListener('click', function () {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          try { localStorage.setItem('manojTheme', 'light'); } catch (e) {}
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          try { localStorage.setItem('manojTheme', 'dark'); } catch (e) {}
+        }
+        refreshThemeLabel();
+      });
+
+      // Bookmarks - stores each bookmarked story's full content (not just
+      // its link), because tomorrow's rebuild removes the story from this
+      // page entirely; only localStorage will still have it. Shared across
+      // every page on this site (today's edition, any archive date) since
+      // localStorage is per-origin, not per-page.
+      var BOOKMARK_KEY = 'manojBookmarks';
+
+      function getBookmarks() {
+        try { return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '[]'); }
+        catch (e) { return []; }
+      }
+      function saveBookmarks(list) {
+        try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+      function updateBookmarksCount() {
+        var el = document.getElementById('bookmarks-count');
+        if (el) el.textContent = getBookmarks().length;
+      }
+      function syncBookmarkButtons() {
+        var bookmarks = getBookmarks();
+        Array.prototype.slice.call(document.querySelectorAll('.story')).forEach(function (story) {
+          var id = story.getAttribute('data-id');
+          var btn = story.querySelector('.bookmark-btn');
+          if (!btn) return;
+          var bookmarked = bookmarks.some(function (b) { return b.id === id; });
+          btn.classList.toggle('active', bookmarked);
+          btn.innerHTML = bookmarked ? '★ Bookmarked' : '☆ Bookmark';
+        });
+        updateBookmarksCount();
+      }
+      function toggleBookmark(story) {
+        var id = story.getAttribute('data-id');
+        var bookmarks = getBookmarks();
+        var idx = -1;
+        for (var i = 0; i < bookmarks.length; i++) {
+          if (bookmarks[i].id === id) { idx = i; break; }
+        }
+        if (idx >= 0) {
+          bookmarks.splice(idx, 1);
+        } else {
+          bookmarks.unshift({
+            id: id,
+            title: story.getAttribute('data-title'),
+            summary: story.getAttribute('data-summary'),
+            source: story.getAttribute('data-source'),
+            published: story.getAttribute('data-published'),
+            section: story.getAttribute('data-section'),
+            paywalled: story.getAttribute('data-paywalled') === 'true'
+          });
+        }
+        saveBookmarks(bookmarks);
+        syncBookmarkButtons();
+        if (!bookmarksView.hidden) renderBookmarksView();
+      }
+      Array.prototype.slice.call(document.querySelectorAll('.bookmark-btn')).forEach(function (btn) {
+        btn.addEventListener('click', function () { toggleBookmark(btn.closest('.story')); });
+      });
+      syncBookmarkButtons();
+
+      function escapeHtml(s) {
+        var div = document.createElement('div');
+        div.textContent = s || '';
+        return div.innerHTML;
+      }
+      function renderBookmarksView() {
+        var bookmarks = getBookmarks();
+        if (!bookmarks.length) {
+          bookmarksView.innerHTML = '<p class="bookmarks-empty">No bookmarks yet &mdash; tap Bookmark on any story to save it here, even after it drops off the daily page.</p>';
+          return;
+        }
+        bookmarksView.innerHTML = bookmarks.map(function (b) {
+          var paywallHtml = b.paywalled ? '<span class="paywall">🔒 May require a subscription</span>' : '';
+          var pub = '';
+          try {
+            pub = new Date(b.published).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+          } catch (e) {}
+          return '<article class="story">' +
+            '<span class="pick-topic">' + escapeHtml(b.section) + '</span>' +
+            '<a class="headline" href="' + escapeHtml(b.id) + '" target="_blank" rel="noopener">' + escapeHtml(b.title) + '</a>' +
+            '<p class="summary">' + escapeHtml(b.summary) + '</p>' +
+            '<span class="source">' + escapeHtml(b.source) + (pub ? ' &middot; <span class="pubdate">' + escapeHtml(pub) + '</span>' : '') + '</span>' +
+            paywallHtml +
+            '<button type="button" class="bookmark-btn active" data-bookmark-id="' + escapeHtml(b.id) + '">★ Remove bookmark</button>' +
+            '</article>';
+        }).join('');
+        Array.prototype.slice.call(bookmarksView.querySelectorAll('.bookmark-btn')).forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-bookmark-id');
+            saveBookmarks(getBookmarks().filter(function (b) { return b.id !== id; }));
+            syncBookmarkButtons();
+            renderBookmarksView();
+          });
+        });
+      }
+
+      var bookmarksToggle = document.getElementById('bookmarks-toggle');
+      var bookmarksView = document.getElementById('bookmarks-view');
+      var mainEl = document.querySelector('main');
+      var filterBarEl = document.querySelector('.filter-bar');
+      var topPicksEl = document.querySelector('.top-picks');
+      var introEl = document.querySelector('.intro');
+      bookmarksToggle.addEventListener('click', function () {
+        var showingBookmarks = !bookmarksView.hidden;
+        bookmarksView.hidden = showingBookmarks;
+        mainEl.hidden = !showingBookmarks;
+        if (filterBarEl) filterBarEl.hidden = !showingBookmarks;
+        if (topPicksEl) topPicksEl.hidden = !showingBookmarks;
+        if (introEl) introEl.hidden = !showingBookmarks;
+        bookmarksToggle.classList.toggle('active', !showingBookmarks);
+        if (!showingBookmarks) renderBookmarksView();
+      });
+    })();
+  </script>
+</body>
+</html>
