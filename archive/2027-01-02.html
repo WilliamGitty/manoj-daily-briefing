@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>
+  // Applied before first paint so switching to dark mode once never causes
+  // a flash of the light theme on every later page load.
+  (function () {
+    try {
+      if (localStorage.getItem('manojTheme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manoj's Daily Briefing — Saturday, 02 January 2027</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.png" type="image/png">
+<link rel="apple-touch-icon" href="../icon.png">
+<meta name="theme-color" content="#1a2a4a">
+<style>
+  :root {
+    --navy: #1a2a4a;
+    --accent: #1a2a4a;
+    --cream: #f4f4f2;
+    --card-bg: #ffffff;
+    --text: #1a1a1a;
+    --muted: #767676;
+    --source: #999999;
+    --rule: #d8d4c8;
+    --paywall-bg: #fff4e6;
+    --paywall-text: #92400e;
+    --paywall-border: #f0d2a6;
+  }
+  [data-theme="dark"] {
+    --navy: #24406e;
+    --accent: #8fb0e8;
+    --cream: #14181f;
+    --card-bg: #1f2530;
+    --text: #e8e8e6;
+    --muted: #a8a8a8;
+    --source: #8a8a8a;
+    --rule: #333844;
+    --paywall-bg: #3a2c14;
+    --paywall-text: #f0c987;
+    --paywall-border: #5a4520;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--text);
+  }
+  .masthead {
+    background: var(--navy);
+    padding: 32px 20px;
+    text-align: center;
+  }
+  .masthead h1 {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+  .masthead .date {
+    display: block;
+    margin-top: 8px;
+    color: #c9d2e3;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .masthead-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .masthead-controls select,
+  .masthead-controls button {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #3a4a6a;
+    background: #22345c;
+    color: #fff;
+    cursor: pointer;
+  }
+  .bookmarks-toggle.active {
+    background: #e9b949;
+    border-color: #e9b949;
+    color: #1a2a4a;
+  }
+  #bookmarks-view {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px 20px 60px;
+  }
+  #bookmarks-view[hidden] {
+    display: none;
+  }
+  .bookmarks-empty {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+    padding: 20px 0;
+    text-align: center;
+  }
+  .intro {
+    max-width: 680px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    text-align: center;
+  }
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 8px 20px 60px;
+  }
+  .section {
+    margin-top: 32px;
+  }
+  .section h2 {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 6px;
+    margin: 0 0 14px;
+  }
+  .story {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .story:last-child {
+    border-bottom: none;
+  }
+  .headline {
+    display: block;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--accent);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+  .headline:hover {
+    text-decoration: underline;
+  }
+  .summary {
+    margin: 6px 0 8px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .source {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-variant: small-caps;
+    letter-spacing: 0.5px;
+  }
+  .source a {
+    color: var(--source);
+    text-decoration: none;
+  }
+  .source a:hover {
+    text-decoration: underline;
+  }
+  .no-story {
+    padding: 6px 0 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    color: var(--source);
+    font-style: italic;
+  }
+  .paywall {
+    display: inline-block;
+    margin-top: 6px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: var(--paywall-text);
+    background: var(--paywall-bg);
+    border: 1px solid var(--paywall-border);
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+  .pubdate {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: var(--source);
+  }
+  .share-btn, .bookmark-btn {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--accent);
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 4px 12px;
+    cursor: pointer;
+  }
+  .bookmark-btn {
+    margin-left: 6px;
+  }
+  .bookmark-btn.active {
+    background: var(--accent);
+    color: var(--cream);
+    border-color: var(--accent);
+  }
+  .top-picks {
+    max-width: 680px;
+    margin: 16px auto 0;
+    padding: 0 20px;
+  }
+  .top-picks-label {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .pick {
+    display: block;
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .pick-topic {
+    display: block;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+  }
+  .pick-headline {
+    display: block;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .filter-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--cream);
+    border-bottom: 1px solid var(--rule);
+    padding: 10px 20px;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    flex: 0 0 auto;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--accent);
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--navy);
+    color: #ffffff;
+    border-color: var(--navy);
+  }
+  .section[hidden],
+  .filter-bar[hidden],
+  .top-picks[hidden],
+  .intro[hidden],
+  main[hidden] {
+    display: none;
+  }
+  footer {
+    max-width: 680px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: var(--source);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="masthead">
+    <h1>Manoj's Daily Briefing</h1>
+    <span class="date">Saturday, 02 January 2027, Updated as of 13:48 GMT</span>
+    <div class="masthead-controls">
+      <select onchange="if (this.value) { window.location.href = this.value; }" aria-label="Jump to a previous edition" style="margin-top:12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid #3a4a6a;background:#22345c;color:#fff;"><option value="https://williamgitty.github.io/manoj-daily-briefing/">Today</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2027-01-02.html" selected>Saturday, 02 January 2027</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2027-01-01.html">Friday, 01 January 2027</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-31.html">Thursday, 31 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-30.html">Wednesday, 30 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-29.html">Tuesday, 29 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-28.html">Monday, 28 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-27.html">Sunday, 27 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-26.html">Saturday, 26 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-25.html">Friday, 25 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-24.html">Thursday, 24 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-23.html">Wednesday, 23 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-22.html">Tuesday, 22 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-21.html">Monday, 21 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-20.html">Sunday, 20 December 2026</option><option value="https://williamgitty.github.io/manoj-daily-briefing/archive/2026-12-19.html">Saturday, 19 December 2026</option></select>
+      <button type="button" id="theme-toggle" aria-label="Toggle dark mode">&#127769; Dark mode</button>
+      <button type="button" id="bookmarks-toggle" class="bookmarks-toggle" aria-label="View bookmarked stories">&#128278; Bookmarks (<span id="bookmarks-count">0</span>)</button>
+    </div>
+  </div>
+  <div class="top-picks">
+    <div class="top-picks-label">Right now</div>
+      <a class="pick" href="https://news.google.com/rss/articles/CBMic0FVX3lxTE9NbWJ3THNqS1RGT0N4TExJRWgtSVN3T3I2Vkt1cTEwWC1Wd0lLQjZ2dXlQNHpHTUlmaTNHcXNZQjlYZ01SRWMwb1lRU282VU5obTgyNXc3cExiVXJFVDMyNTF2bWtENjFHRUg0UXRROXBwS2M?oc=5" target="_blank" rel="noopener">
+        <span class="pick-topic">Rajasthan Royals</span>
+        <span class="pick-headline">Rajasthan Royals Squad - Auction Tracker IPL 2027 - Cricbuzz</span>
+      </a>
+      <a class="pick" href="https://timesofindia.indiatimes.com/world/us/a-pink-flamingo-escaped-from-a-utah-aviary-in-the-late-1980s-and-nobody-could-catch-him-he-kept-coming-back-to-the-great-salt-lake-in-winter-living-on-brine-shrimp-until-2005/articleshow/137247494.cms" target="_blank" rel="noopener">
+        <span class="pick-topic">India News</span>
+        <span class="pick-headline">Utah&#x27;s Escaped Pink Flamingo Evaded Capture for Years, Surviving on Brine Shrimp at Great Salt Lake</span>
+      </a>
+      <a class="pick" href="https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">
+        <span class="pick-topic">Politics — Global</span>
+        <span class="pick-headline">What we know about US and Israel&#x27;s latest strikes on Iran</span>
+      </a>
+  </div>
+  <nav class="filter-bar"><button type="button" class="chip active" data-topic="all">All</button><button type="button" class="chip" data-topic="tech">Tech</button><button type="button" class="chip" data-topic="ai">AI</button><button type="button" class="chip" data-topic="politics_uk">Politics — UK</button><button type="button" class="chip" data-topic="politics_global">Politics — Global</button><button type="button" class="chip" data-topic="health">Health &amp; Fitness</button><button type="button" class="chip" data-topic="bcci">BCCI</button><button type="button" class="chip" data-topic="rajasthan_royals">Rajasthan Royals</button><button type="button" class="chip" data-topic="cricket">Cricket</button><button type="button" class="chip" data-topic="sport">Sport</button><button type="button" class="chip" data-topic="india">India News</button></nav>
+  <p class="intro">All stories below were published within the last 24 hours, pulled directly from source RSS feeds. Where a section has no qualifying story, that is stated explicitly.</p>
+  <main>
+      <section class="section" data-topic="tech">
+        <h2>Tech</h2>
+        <article class="story" data-id="https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder" data-title="Plaud says a hacker may have accessed your private recordings and conversations" data-summary="Has someone ever recorded you with a Plaud AI voice recorder? It’s possible that a hacker now has a complete recording, transcription, and / or AI summary of things you said. Plaud just announced a data breach , one where a hacker actually accessed the data. Plaud is one of the most popular brands of standalone AI voice recorders and notetakers, one that may have recently crossed half a billion dollars in total sales ." data-source="The Verge" data-published="2027-01-01T21:08:31+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder" target="_blank" rel="noopener">Plaud says a hacker may have accessed your private recordings and conversations</a>
+          <p class="summary">Has someone ever recorded you with a Plaud AI voice recorder? It’s possible that a hacker now has a complete recording, transcription, and / or AI summary of things you said. Plaud just announced a data breach , one where a hacker actually accessed the data. Plaud is one of the most popular brands of standalone AI voice recorders and notetakers, one that may have recently crossed half a billion dollars in total sales .</p>
+          <span class="source"><a href="https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder" target="_blank" rel="noopener">The Verge</a> &middot; <span class="pubdate">1 Jan, 21:08</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Plaud says a hacker may have accessed your private recordings and conversations" data-url="https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://arstechnica.com/science/2027/01/exotic-quantum-vortexes-can-be-modeled-with-soap-bubbles/" data-title="Exotic quantum vortexes can be modeled with soap bubbles" data-summary="In quantum fluids, huge numbers of particles share a single quantum state and behave as one, which allows them to flow without any friction. Most of these fluids exist only at temperatures close to absolute zero, and the waves that form in them usually span mere micrometers. In a new Science Advances study from Beijing, Tsinghua University researchers Yu Zhao and Haitao Xu recreated similar waves in something a bit more mundane: a film of water and dish soap running between two nylon wires." data-source="Ars Technica" data-published="2027-01-01T19:01:50+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://arstechnica.com/science/2027/01/exotic-quantum-vortexes-can-be-modeled-with-soap-bubbles/" target="_blank" rel="noopener">Exotic quantum vortexes can be modeled with soap bubbles</a>
+          <p class="summary">In quantum fluids, huge numbers of particles share a single quantum state and behave as one, which allows them to flow without any friction. Most of these fluids exist only at temperatures close to absolute zero, and the waves that form in them usually span mere micrometers. In a new Science Advances study from Beijing, Tsinghua University researchers Yu Zhao and Haitao Xu recreated similar waves in something a bit more mundane: a film of water and dish soap running between two nylon wires.</p>
+          <span class="source"><a href="https://arstechnica.com/science/2027/01/exotic-quantum-vortexes-can-be-modeled-with-soap-bubbles/" target="_blank" rel="noopener">Ars Technica</a> &middot; <span class="pubdate">1 Jan, 19:01</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Exotic quantum vortexes can be modeled with soap bubbles" data-url="https://arstechnica.com/science/2027/01/exotic-quantum-vortexes-can-be-modeled-with-soap-bubbles/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theverge.com/tech/1063999/google-pixel-11-price-hike" data-title="Google raises Pixel 11 prices by up to $350" data-summary="The base Pixel 11 Pro now costs $1,199 instead of $1,099. Google has raised prices across its Pixel 11 lineup, with the 512GB model going from $1,019 to $1,099, as spotted earlier by Tom’s Guide and Droid Life . The price increases impact the Pixel 11 Pro models the most, as the price of the base Pixel 11 Pro with 256GB of storage has jumped from $1,099 to $1,199, while the 1TB version now costs $350 more, going from $1,449 to $1,799." data-source="The Verge" data-published="2027-01-01T18:03:32+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://www.theverge.com/tech/1063999/google-pixel-11-price-hike" target="_blank" rel="noopener">Google raises Pixel 11 prices by up to $350</a>
+          <p class="summary">The base Pixel 11 Pro now costs $1,199 instead of $1,099. Google has raised prices across its Pixel 11 lineup, with the 512GB model going from $1,019 to $1,099, as spotted earlier by Tom’s Guide and Droid Life . The price increases impact the Pixel 11 Pro models the most, as the price of the base Pixel 11 Pro with 256GB of storage has jumped from $1,099 to $1,199, while the 1TB version now costs $350 more, going from $1,449 to $1,799.</p>
+          <span class="source"><a href="https://www.theverge.com/tech/1063999/google-pixel-11-price-hike" target="_blank" rel="noopener">The Verge</a> &middot; <span class="pubdate">1 Jan, 18:03</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Google raises Pixel 11 prices by up to $350" data-url="https://www.theverge.com/tech/1063999/google-pixel-11-price-hike">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://arstechnica.com/science/2027/01/bacterial-debris-can-reset-cells-internal-clocks/" data-title="Bacterial debris can reset cells&#x27; internal clocks" data-summary="In nearly every cell in the human body, a handful of proteins rise and fall in a cycle that takes about 24 hours and acts as an internal clock. These cellular clocks stay matched to the outside world by taking cues from things like light, temperature, and mealtimes. Now, a team led by biologists Priya Crosby and Jacqueline Kimmey at the University of Edinburgh and the University of California, Santa Cruz, found bacteria can also set those cellular clocks." data-source="Ars Technica" data-published="2027-01-01T17:01:02+00:00" data-section="Tech" data-paywalled="false">
+          <a class="headline" href="https://arstechnica.com/science/2027/01/bacterial-debris-can-reset-cells-internal-clocks/" target="_blank" rel="noopener">Bacterial debris can reset cells&#x27; internal clocks</a>
+          <p class="summary">In nearly every cell in the human body, a handful of proteins rise and fall in a cycle that takes about 24 hours and acts as an internal clock. These cellular clocks stay matched to the outside world by taking cues from things like light, temperature, and mealtimes. Now, a team led by biologists Priya Crosby and Jacqueline Kimmey at the University of Edinburgh and the University of California, Santa Cruz, found bacteria can also set those cellular clocks.</p>
+          <span class="source"><a href="https://arstechnica.com/science/2027/01/bacterial-debris-can-reset-cells-internal-clocks/" target="_blank" rel="noopener">Ars Technica</a> &middot; <span class="pubdate">1 Jan, 17:01</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Bacterial debris can reset cells&#x27; internal clocks" data-url="https://arstechnica.com/science/2027/01/bacterial-debris-can-reset-cells-internal-clocks/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="ai">
+        <h2>AI</h2>
+        <article class="story" data-id="https://techcrunch.com/2027/01/01/social-medias-next-evolution-user-controlled-algorithms/" data-title="How to regain control of your feed if you’re sticking with social media" data-summary="Quitting social media is easier said than done. But, if you’re tired of your feeds and aren’t ready to give up social media altogether, you can take steps to reclaim your feed across your favorite platforms. For years, social media giants controlled what users saw in their feeds. While people could follow accounts, like posts or hide content they didn’t enjoy, recommendation algorithms controlled what was shown to them." data-source="TechCrunch" data-published="2027-01-01T18:00:00+00:00" data-section="AI" data-paywalled="false">
+          <a class="headline" href="https://techcrunch.com/2027/01/01/social-medias-next-evolution-user-controlled-algorithms/" target="_blank" rel="noopener">How to regain control of your feed if you’re sticking with social media</a>
+          <p class="summary">Quitting social media is easier said than done. But, if you’re tired of your feeds and aren’t ready to give up social media altogether, you can take steps to reclaim your feed across your favorite platforms. For years, social media giants controlled what users saw in their feeds. While people could follow accounts, like posts or hide content they didn’t enjoy, recommendation algorithms controlled what was shown to them.</p>
+          <span class="source"><a href="https://techcrunch.com/2027/01/01/social-medias-next-evolution-user-controlled-algorithms/" target="_blank" rel="noopener">TechCrunch</a> &middot; <span class="pubdate">1 Jan, 18:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="How to regain control of your feed if you’re sticking with social media" data-url="https://techcrunch.com/2027/01/01/social-medias-next-evolution-user-controlled-algorithms/">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift" data-title="Anthropic says it ‘unintentionally’ sent chat and location data to a third party" data-summary="Claude’s apps sent chat titles to Sift for more than two years. Anthropic said it “unintentionally” sent Claude chat titles and location data to the third-party fraud prevention platform, Sift, for more than two years. In an update on Friday , Anthropic wrote that “Sift doesn’t need all this data, and we shouldn’t have sent it,” as reported earlier by Axios and Business Insider . Sift’s website says it collects information about how users interact with a platform." data-source="The Verge" data-published="2027-01-01T16:56:47+00:00" data-section="AI" data-paywalled="false">
+          <a class="headline" href="https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift" target="_blank" rel="noopener">Anthropic says it ‘unintentionally’ sent chat and location data to a third party</a>
+          <p class="summary">Claude’s apps sent chat titles to Sift for more than two years. Anthropic said it “unintentionally” sent Claude chat titles and location data to the third-party fraud prevention platform, Sift, for more than two years. In an update on Friday , Anthropic wrote that “Sift doesn’t need all this data, and we shouldn’t have sent it,” as reported earlier by Axios and Business Insider . Sift’s website says it collects information about how users interact with a platform.</p>
+          <span class="source"><a href="https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift" target="_blank" rel="noopener">The Verge</a> &middot; <span class="pubdate">1 Jan, 16:56</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Anthropic says it ‘unintentionally’ sent chat and location data to a third party" data-url="https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="politics_uk">
+        <h2>Politics — UK</h2>
+        <article class="story" data-id="https://www.theguardian.com/politics/2027/jan/02/burnham-urged-trump-to-consider-alternatives-to-iran-attacks-in-call" data-title="Burnham urged Trump to consider ‘alternatives’ to Iran attacks in call" data-summary="British leader reiterated need for ‘meaningful diplomacy’ and ‘restraint’ in call with US president, No 10 saysUS and Israel attack Iran – latest updatesFull reportAndy Burnham attempted to persuade Donald Trump to consider “alternatives” to attacking Iran during a telephone call before renewed US military action in Iran.The British prime minister’s appeal for “restraint” went unheeded, with the US president confirming on Saturday morning that joint action with Israel had resumed." data-source="The Guardian" data-published="2027-01-02T12:46:06+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/politics/2027/jan/02/burnham-urged-trump-to-consider-alternatives-to-iran-attacks-in-call" target="_blank" rel="noopener">Burnham urged Trump to consider ‘alternatives’ to Iran attacks in call</a>
+          <p class="summary">British leader reiterated need for ‘meaningful diplomacy’ and ‘restraint’ in call with US president, No 10 saysUS and Israel attack Iran – latest updatesFull reportAndy Burnham attempted to persuade Donald Trump to consider “alternatives” to attacking Iran during a telephone call before renewed US military action in Iran.The British prime minister’s appeal for “restraint” went unheeded, with the US president confirming on Saturday morning that joint action with Israel had resumed.</p>
+          <span class="source"><a href="https://www.theguardian.com/politics/2027/jan/02/burnham-urged-trump-to-consider-alternatives-to-iran-attacks-in-call" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">2 Jan, 12:46</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Burnham urged Trump to consider ‘alternatives’ to Iran attacks in call" data-url="https://www.theguardian.com/politics/2027/jan/02/burnham-urged-trump-to-consider-alternatives-to-iran-attacks-in-call">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/cv4gg681zw37o?at_medium=RSS&amp;at_campaign=rss" data-title="Burnham urged alternative to Iran strikes in Trump call, No 10 says" data-summary="Prime Minister Andy Burnham &quot;pressed for all alternatives to military action&quot; in the Middle East to be considered in a phone call with Donald Trump on Friday evening, Downing Street says. The US and Israel struck Iran with missiles, bombs and drones on Friday night, with Iran firing retaliatory strikes across the region. Burnham outlined to Trump &quot;how the ongoing conflict impacted people both at home and in the region&quot;, No 10 said in a statement less than an hour after the strikes began." data-source="BBC News" data-published="2027-01-02T12:43:59+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/cv4gg681zw37o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Burnham urged alternative to Iran strikes in Trump call, No 10 says</a>
+          <p class="summary">Prime Minister Andy Burnham &quot;pressed for all alternatives to military action&quot; in the Middle East to be considered in a phone call with Donald Trump on Friday evening, Downing Street says. The US and Israel struck Iran with missiles, bombs and drones on Friday night, with Iran firing retaliatory strikes across the region. Burnham outlined to Trump &quot;how the ongoing conflict impacted people both at home and in the region&quot;, No 10 said in a statement less than an hour after the strikes began.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/cv4gg681zw37o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">2 Jan, 12:43</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Burnham urged alternative to Iran strikes in Trump call, No 10 says" data-url="https://www.bbc.co.uk/news/articles/cv4gg681zw37o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theguardian.com/commentisfree/2027/jan/02/andy-burnham-world-stage-wars-ai-superpowers-foreign-secretary" data-title="The world is watching to see if Burnham can punch his weight on the global stage in 2027. He can, and here’s how | David Lammy" data-summary="The PM must contend with wars, threats from AI and very unpredictable superpowers. As a former foreign secretary, this is my advice F rom the White House through the Foreign Office to the European Commission, there is an atmosphere of gloomy resignation as officials brief their superiors on what to expect from the world in 2027." data-source="The Guardian" data-published="2027-01-02T05:00:39+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/commentisfree/2027/jan/02/andy-burnham-world-stage-wars-ai-superpowers-foreign-secretary" target="_blank" rel="noopener">The world is watching to see if Burnham can punch his weight on the global stage in 2027. He can, and here’s how | David Lammy</a>
+          <p class="summary">The PM must contend with wars, threats from AI and very unpredictable superpowers. As a former foreign secretary, this is my advice F rom the White House through the Foreign Office to the European Commission, there is an atmosphere of gloomy resignation as officials brief their superiors on what to expect from the world in 2027.</p>
+          <span class="source"><a href="https://www.theguardian.com/commentisfree/2027/jan/02/andy-burnham-world-stage-wars-ai-superpowers-foreign-secretary" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">2 Jan, 05:00</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="The world is watching to see if Burnham can punch his weight on the global stage in 2027. He can, and here’s how | David Lammy" data-url="https://www.theguardian.com/commentisfree/2027/jan/02/andy-burnham-world-stage-wars-ai-superpowers-foreign-secretary">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/cr8661pglw9go?at_medium=RSS&amp;at_campaign=rss" data-title="David Miliband warns of &#x27;dangerous&#x27; 2027 for world with &#x27;no-one really in charge&#x27;" data-summary="Former Foreign Secretary David Miliband has said 2027 is &quot;shaping up to be a year of living dangerously&quot;. Speaking in an interview with BBC Radio 4&#x27;s Today programme recorded before Friday&#x27;s US-Israeli strikes on Iran , Miliband said &quot;no-one is really in charge&quot; and &quot;a world without policemen is a very dangerous world&quot;. He pointed to the US strike against Cuba and Russia&#x27;s invasion of Ukraine as examples of what can happen when there are &quot;no guardrails around the power of the most powerful&quot;." data-source="BBC News" data-published="2027-01-02T06:01:22+00:00" data-section="Politics — UK" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/cr8661pglw9go?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">David Miliband warns of &#x27;dangerous&#x27; 2027 for world with &#x27;no-one really in charge&#x27;</a>
+          <p class="summary">Former Foreign Secretary David Miliband has said 2027 is &quot;shaping up to be a year of living dangerously&quot;. Speaking in an interview with BBC Radio 4&#x27;s Today programme recorded before Friday&#x27;s US-Israeli strikes on Iran , Miliband said &quot;no-one is really in charge&quot; and &quot;a world without policemen is a very dangerous world&quot;. He pointed to the US strike against Cuba and Russia&#x27;s invasion of Ukraine as examples of what can happen when there are &quot;no guardrails around the power of the most powerful&quot;.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/cr8661pglw9go?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">2 Jan, 06:01</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="David Miliband warns of &#x27;dangerous&#x27; 2027 for world with &#x27;no-one really in charge&#x27;" data-url="https://www.bbc.co.uk/news/articles/cr8661pglw9go?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="politics_global">
+        <h2>Politics — Global</h2>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&amp;at_campaign=rss" data-title="What we know about US and Israel&#x27;s latest strikes on Iran" data-summary="The US and Israel have launched a series of strikes on Iran, reigniting the war that began last February, with Tehran responding by attacking countries across the Middle East. The strikes targeted Iranian military sites and the Supreme Leader, Mojtaba Khamenei whose condition remains unknown. US President Donald Trump said Iran was planning to assassinate US officials and was engaged in the &quot;rapid development of chemical weapons&quot;. Iranian leaders vowed a &quot;crushing&quot; response." data-source="BBC News" data-published="2027-01-02T13:36:05+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">What we know about US and Israel&#x27;s latest strikes on Iran</a>
+          <p class="summary">The US and Israel have launched a series of strikes on Iran, reigniting the war that began last February, with Tehran responding by attacking countries across the Middle East. The strikes targeted Iranian military sites and the Supreme Leader, Mojtaba Khamenei whose condition remains unknown. US President Donald Trump said Iran was planning to assassinate US officials and was engaged in the &quot;rapid development of chemical weapons&quot;. Iranian leaders vowed a &quot;crushing&quot; response.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">2 Jan, 13:36</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="What we know about US and Israel&#x27;s latest strikes on Iran" data-url="https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.theguardian.com/world/live/2027/jan/01/explosions-iran-tehran-cities-us-israel-military-operations" data-title="Fate of Iran’s supreme leader remains unclear as Tehran retaliates for US-Israeli attacks – live" data-summary="Iran claims Mojtaba Khamenei not dead after Donald Trump says 50-70% chance assassination attempt was successful Full report: US-Israeli airstrikes provoke retaliation by IranAnalysis: Trump lashes out with madness and fireWhat we know so far about the latest strikesIncoming US Senate majority leader Chuck Schumer has posted on social media saying he has spoken to US secretary of state Marco Rubio tonight, saying that he told Rubio that the military campaign in Iran “must end immediately”.“Trump has spent ten months digging America deeper into this disastrous war." data-source="The Guardian" data-published="2027-01-02T13:34:49+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.theguardian.com/world/live/2027/jan/01/explosions-iran-tehran-cities-us-israel-military-operations" target="_blank" rel="noopener">Fate of Iran’s supreme leader remains unclear as Tehran retaliates for US-Israeli attacks – live</a>
+          <p class="summary">Iran claims Mojtaba Khamenei not dead after Donald Trump says 50-70% chance assassination attempt was successful Full report: US-Israeli airstrikes provoke retaliation by IranAnalysis: Trump lashes out with madness and fireWhat we know so far about the latest strikesIncoming US Senate majority leader Chuck Schumer has posted on social media saying he has spoken to US secretary of state Marco Rubio tonight, saying that he told Rubio that the military campaign in Iran “must end immediately”.“Trump has spent ten months digging America deeper into this disastrous war.</p>
+          <span class="source"><a href="https://www.theguardian.com/world/live/2027/jan/01/explosions-iran-tehran-cities-us-israel-military-operations" target="_blank" rel="noopener">The Guardian</a> &middot; <span class="pubdate">2 Jan, 13:34</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Fate of Iran’s supreme leader remains unclear as Tehran retaliates for US-Israeli attacks – live" data-url="https://www.theguardian.com/world/live/2027/jan/01/explosions-iran-tehran-cities-us-israel-military-operations">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.aljazeera.com/features/2027/1/2/how-trump-calculated-it-was-time-to-launch-strikes-against-iran-again?traffic_source=rss" data-title="How Trump calculated it was time to launch strikes against Iran again" data-summary="With less than 36 hours before Democrats take control of the United States Congress, President Donald Trump has launched sweeping attacks across Iran, reigniting his deeply unpopular war even as mediators in the Middle East were working to broker peace." data-source="Al Jazeera" data-published="2027-01-02T13:10:36+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.aljazeera.com/features/2027/1/2/how-trump-calculated-it-was-time-to-launch-strikes-against-iran-again?traffic_source=rss" target="_blank" rel="noopener">How Trump calculated it was time to launch strikes against Iran again</a>
+          <p class="summary">With less than 36 hours before Democrats take control of the United States Congress, President Donald Trump has launched sweeping attacks across Iran, reigniting his deeply unpopular war even as mediators in the Middle East were working to broker peace.</p>
+          <span class="source"><a href="https://www.aljazeera.com/features/2027/1/2/how-trump-calculated-it-was-time-to-launch-strikes-against-iran-again?traffic_source=rss" target="_blank" rel="noopener">Al Jazeera</a> &middot; <span class="pubdate">2 Jan, 13:10</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="How Trump calculated it was time to launch strikes against Iran again" data-url="https://www.aljazeera.com/features/2027/1/2/how-trump-calculated-it-was-time-to-launch-strikes-against-iran-again?traffic_source=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/videos/c699915z3329o?at_medium=RSS&amp;at_campaign=rss" data-title="How fresh attacks on Iran by US and Israel have unfolded" data-summary="The US and Israel have launched missile and drone strikes against Iran, which has retaliated by attacking countries across the region. Explosions have been heard across the Gulf, in Dubai, Qatar, Bahrain, Saudi Arabia, while Israel, Jordan and Kuwait also say they are responding to missile threats. The US and Israel are targeting key Iranian military and nuclear sites, but questions remain over how far these renewed hostilities will grow, as the BBC&#x27;s Joe Inwood explains." data-source="BBC News" data-published="2027-01-02T11:15:04+00:00" data-section="Politics — Global" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/videos/c699915z3329o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">How fresh attacks on Iran by US and Israel have unfolded</a>
+          <p class="summary">The US and Israel have launched missile and drone strikes against Iran, which has retaliated by attacking countries across the region. Explosions have been heard across the Gulf, in Dubai, Qatar, Bahrain, Saudi Arabia, while Israel, Jordan and Kuwait also say they are responding to missile threats. The US and Israel are targeting key Iranian military and nuclear sites, but questions remain over how far these renewed hostilities will grow, as the BBC&#x27;s Joe Inwood explains.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/videos/c699915z3329o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">2 Jan, 11:15</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="How fresh attacks on Iran by US and Israel have unfolded" data-url="https://www.bbc.co.uk/news/videos/c699915z3329o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="health">
+        <h2>Health &amp; Fitness</h2>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/cqe9kepynk38o?at_medium=RSS&amp;at_campaign=rss" data-title="My best friend tried to be my surrogate three times after cancer left me infertile" data-summary="When Josie Slee was diagnosed with cervical cancer aged just 23, the course of her whole life changed. As a result of her treatment Josie, now 34, is unable to have children despite an operation to lift her ovaries, so she froze her eggs to protect her future. Her best friend Jordan Barker offered to be a surrogate to realise Josie&#x27;s dream of having a baby, but three embryo transfers were not successful." data-source="BBC News" data-published="2027-01-02T07:42:58+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/cqe9kepynk38o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">My best friend tried to be my surrogate three times after cancer left me infertile</a>
+          <p class="summary">When Josie Slee was diagnosed with cervical cancer aged just 23, the course of her whole life changed. As a result of her treatment Josie, now 34, is unable to have children despite an operation to lift her ovaries, so she froze her eggs to protect her future. Her best friend Jordan Barker offered to be a surrogate to realise Josie&#x27;s dream of having a baby, but three embryo transfers were not successful.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/cqe9kepynk38o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">2 Jan, 07:42</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="My best friend tried to be my surrogate three times after cancer left me infertile" data-url="https://www.bbc.co.uk/news/articles/cqe9kepynk38o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.sciencedaily.com/releases/2026/12/261218221253.htm" data-title="A natural molecule could help you lose weight without losing the joy of eating" data-summary="Popular weight-loss medications such as Ozempic and Wegovy help people shed pounds by reducing appetite. However, some users experience unpleasant side effects, including nausea, constipation, and a diminished enjoyment of food. These effects are thought to be a major reason why some people stop taking the medications, often leading to weight regain. Both drugs contain the same active ingredient, semaglutide." data-source="ScienceDaily" data-published="2027-01-02T01:02:57+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.sciencedaily.com/releases/2026/12/261218221253.htm" target="_blank" rel="noopener">A natural molecule could help you lose weight without losing the joy of eating</a>
+          <p class="summary">Popular weight-loss medications such as Ozempic and Wegovy help people shed pounds by reducing appetite. However, some users experience unpleasant side effects, including nausea, constipation, and a diminished enjoyment of food. These effects are thought to be a major reason why some people stop taking the medications, often leading to weight regain. Both drugs contain the same active ingredient, semaglutide.</p>
+          <span class="source"><a href="https://www.sciencedaily.com/releases/2026/12/261218221253.htm" target="_blank" rel="noopener">ScienceDaily</a> &middot; <span class="pubdate">2 Jan, 01:02</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="A natural molecule could help you lose weight without losing the joy of eating" data-url="https://www.sciencedaily.com/releases/2026/12/261218221253.htm">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/cxp88v2vv229o?at_medium=RSS&amp;at_campaign=rss" data-title="Charity gives advice on loneliness over new year" data-summary="A charity has been giving advice to anyone experiencing loneliness as they enter a new year. While it can be a chance for new goals, celebration and spending time with friends and family, for many the new year can also feel lonely and isolating. Paul Gartshore from the Family Nursing &amp; Homecare charity, which supports adults and young people, said Jersey &quot;especially can be a lonely place&quot;. He said there were a number of ways people can help support ourselves and others." data-source="BBC News" data-published="2027-01-02T07:27:09+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/cxp88v2vv229o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Charity gives advice on loneliness over new year</a>
+          <p class="summary">A charity has been giving advice to anyone experiencing loneliness as they enter a new year. While it can be a chance for new goals, celebration and spending time with friends and family, for many the new year can also feel lonely and isolating. Paul Gartshore from the Family Nursing &amp; Homecare charity, which supports adults and young people, said Jersey &quot;especially can be a lonely place&quot;. He said there were a number of ways people can help support ourselves and others.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/cxp88v2vv229o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">2 Jan, 07:27</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Charity gives advice on loneliness over new year" data-url="https://www.bbc.co.uk/news/articles/cxp88v2vv229o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.sciencedaily.com/releases/2026/12/261218221248.htm" data-title="A natural compound in green tea may help build muscle and fight fat" data-summary="Green tea contains a variety of natural compounds known as polyphenols that have been extensively studied for their potential health benefits. One of the most prominent is epigallocatechin gallate (EGCG), which previous research has linked to improved blood sugar regulation, healthier body composition, and neurological health. Yet scientists have struggled to explain how EGCG produces such wide-ranging effects when very little of the compound is absorbed into the bloodstream." data-source="ScienceDaily" data-published="2027-01-01T15:05:26+00:00" data-section="Health &amp; Fitness" data-paywalled="false">
+          <a class="headline" href="https://www.sciencedaily.com/releases/2026/12/261218221248.htm" target="_blank" rel="noopener">A natural compound in green tea may help build muscle and fight fat</a>
+          <p class="summary">Green tea contains a variety of natural compounds known as polyphenols that have been extensively studied for their potential health benefits. One of the most prominent is epigallocatechin gallate (EGCG), which previous research has linked to improved blood sugar regulation, healthier body composition, and neurological health. Yet scientists have struggled to explain how EGCG produces such wide-ranging effects when very little of the compound is absorbed into the bloodstream.</p>
+          <span class="source"><a href="https://www.sciencedaily.com/releases/2026/12/261218221248.htm" target="_blank" rel="noopener">ScienceDaily</a> &middot; <span class="pubdate">1 Jan, 15:05</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="A natural compound in green tea may help build muscle and fight fat" data-url="https://www.sciencedaily.com/releases/2026/12/261218221248.htm">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="bcci">
+        <h2>BCCI</h2>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMiqgFBVV95cUxPQkZyZ3l0S2xlOWFxTkpTS0JVaEtCSS1EMDgtamRnZ2hlWDZBcWJQMjlyNmpPY1ZCTHFBYk5wR1JkMmVyb3dqcXBHdUswUndSWDZWelpPMk9VRHk3QTBSYXAyRXJvR3hSWS14RlR4clNWelMwOXBFS2RfUUROaXVRNE1PREE0RE14SG1fb1ktbXJVYnZvU0ktZXBzWmUwWUtyY2hxd3pUN1pWdw?oc=5" data-title="Vijay Hazare Trophy 2026-27 QF2, Mumbai vs Uttar Pradesh: Fall of Wickets - BCCI" data-summary="Vijay Hazare Trophy 2026-27 QF2, Mumbai vs Uttar Pradesh: Fall of Wickets BCCI" data-source="BCCI" data-published="2027-01-02T10:30:00+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMiqgFBVV95cUxPQkZyZ3l0S2xlOWFxTkpTS0JVaEtCSS1EMDgtamRnZ2hlWDZBcWJQMjlyNmpPY1ZCTHFBYk5wR1JkMmVyb3dqcXBHdUswUndSWDZWelpPMk9VRHk3QTBSYXAyRXJvR3hSWS14RlR4clNWelMwOXBFS2RfUUROaXVRNE1PREE0RE14SG1fb1ktbXJVYnZvU0ktZXBzWmUwWUtyY2hxd3pUN1pWdw?oc=5" target="_blank" rel="noopener">Vijay Hazare Trophy 2026-27 QF2, Mumbai vs Uttar Pradesh: Fall of Wickets - BCCI</a>
+          <p class="summary">Vijay Hazare Trophy 2026-27 QF2, Mumbai vs Uttar Pradesh: Fall of Wickets BCCI</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMiqgFBVV95cUxPQkZyZ3l0S2xlOWFxTkpTS0JVaEtCSS1EMDgtamRnZ2hlWDZBcWJQMjlyNmpPY1ZCTHFBYk5wR1JkMmVyb3dqcXBHdUswUndSWDZWelpPMk9VRHk3QTBSYXAyRXJvR3hSWS14RlR4clNWelMwOXBFS2RfUUROaXVRNE1PREE0RE14SG1fb1ktbXJVYnZvU0ktZXBzWmUwWUtyY2hxd3pUN1pWdw?oc=5" target="_blank" rel="noopener">BCCI</a> &middot; <span class="pubdate">2 Jan, 10:30</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Vijay Hazare Trophy 2026-27 QF2, Mumbai vs Uttar Pradesh: Fall of Wickets - BCCI" data-url="https://news.google.com/rss/articles/CBMiqgFBVV95cUxPQkZyZ3l0S2xlOWFxTkpTS0JVaEtCSS1EMDgtamRnZ2hlWDZBcWJQMjlyNmpPY1ZCTHFBYk5wR1JkMmVyb3dqcXBHdUswUndSWDZWelpPMk9VRHk3QTBSYXAyRXJvR3hSWS14RlR4clNWelMwOXBFS2RfUUROaXVRNE1PREE0RE14SG1fb1ktbXJVYnZvU0ktZXBzWmUwWUtyY2hxd3pUN1pWdw?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMi2gFBVV95cUxOc2JzeXBhQ2JpOWd2YW45Z3ZxWjBlaV9PNU1CcDJha0VZRzVaUUU5dUZ4TGpwZ0Jfa2tUbkM0ck1sVS1UdndIWXNaUTRKanowdGpjVkRQRG9zMmVXNWdaSzR0YlVnVDVpNkZEWXd3ZEpGa3FJY0VWM2w0bHlOYmtFUkxYaXVtQTIxTmVBM0pDeFhoNDhNSFQzamstUWx5cjJtTE5FVFlJY2pieWlVUkhKZU9jclBlMlBudkZORlQ5dE1XYnFuSmdwUlo4NTc0TlR0bFNFTzdlcTFCUQ?oc=5" data-title="Laxman Sivaramakrishnan Seeks BCCI Commentary Return. Why Did the Former India Cricketer Quit After 23 Years? - Open Magazine" data-summary="Laxman Sivaramakrishnan Seeks BCCI Commentary Return. Why Did the Former India Cricketer Quit After 23 Years? Open Magazine" data-source="Open Magazine" data-published="2027-01-02T09:42:47+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMi2gFBVV95cUxOc2JzeXBhQ2JpOWd2YW45Z3ZxWjBlaV9PNU1CcDJha0VZRzVaUUU5dUZ4TGpwZ0Jfa2tUbkM0ck1sVS1UdndIWXNaUTRKanowdGpjVkRQRG9zMmVXNWdaSzR0YlVnVDVpNkZEWXd3ZEpGa3FJY0VWM2w0bHlOYmtFUkxYaXVtQTIxTmVBM0pDeFhoNDhNSFQzamstUWx5cjJtTE5FVFlJY2pieWlVUkhKZU9jclBlMlBudkZORlQ5dE1XYnFuSmdwUlo4NTc0TlR0bFNFTzdlcTFCUQ?oc=5" target="_blank" rel="noopener">Laxman Sivaramakrishnan Seeks BCCI Commentary Return. Why Did the Former India Cricketer Quit After 23 Years? - Open Magazine</a>
+          <p class="summary">Laxman Sivaramakrishnan Seeks BCCI Commentary Return. Why Did the Former India Cricketer Quit After 23 Years? Open Magazine</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMi2gFBVV95cUxOc2JzeXBhQ2JpOWd2YW45Z3ZxWjBlaV9PNU1CcDJha0VZRzVaUUU5dUZ4TGpwZ0Jfa2tUbkM0ck1sVS1UdndIWXNaUTRKanowdGpjVkRQRG9zMmVXNWdaSzR0YlVnVDVpNkZEWXd3ZEpGa3FJY0VWM2w0bHlOYmtFUkxYaXVtQTIxTmVBM0pDeFhoNDhNSFQzamstUWx5cjJtTE5FVFlJY2pieWlVUkhKZU9jclBlMlBudkZORlQ5dE1XYnFuSmdwUlo4NTc0TlR0bFNFTzdlcTFCUQ?oc=5" target="_blank" rel="noopener">Open Magazine</a> &middot; <span class="pubdate">2 Jan, 09:42</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Laxman Sivaramakrishnan Seeks BCCI Commentary Return. Why Did the Former India Cricketer Quit After 23 Years? - Open Magazine" data-url="https://news.google.com/rss/articles/CBMi2gFBVV95cUxOc2JzeXBhQ2JpOWd2YW45Z3ZxWjBlaV9PNU1CcDJha0VZRzVaUUU5dUZ4TGpwZ0Jfa2tUbkM0ck1sVS1UdndIWXNaUTRKanowdGpjVkRQRG9zMmVXNWdaSzR0YlVnVDVpNkZEWXd3ZEpGa3FJY0VWM2w0bHlOYmtFUkxYaXVtQTIxTmVBM0pDeFhoNDhNSFQzamstUWx5cjJtTE5FVFlJY2pieWlVUkhKZU9jclBlMlBudkZORlQ5dE1XYnFuSmdwUlo4NTc0TlR0bFNFTzdlcTFCUQ?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMivgFBVV95cUxPLUtJcWQ4b0N4M2lQekJEUlk5SGpIRElrazFkTWRxUlBJRGNPVEpUa3BYYWJHNFZoY3FfSjNaanhMMUplQlcwQXhqYWpobEliUVRqVTdIeVFYN1Z0ZmQxTk10bXF3WTR3Tmx4WEpaOGlyQzNCVl9kUHR6Q2FGT1hjRG5FbXpFRFNWUi1raDgxZUZneWJDNGk4NVhQUG9pZUZ6WlNzX1Bhamh1LU1rV0lMVkZpWXBpRnRjSG1EbEl30gHQAUFVX3lxTE93ZW1ibmxHOUFhSENWeEZiTDJmSXRIM1BrNDFMMGdKQkNMeTQ5X1V4RFZVb3pJTHlnM3A0SkRFRnl6Z2xoZ0VEM2NjTF9ZNDJmQ2dYekVraW9IcGlHdUgzWUFBRzBSZXA2Q2pmTDZfOG8xb1Z2RnhEb0xEWGN4TXR5Z0lLeXBLRjNQejdfQzZ3OGZnQTRaWTUzWWpGcGUzQm1WUURKOU9GVGYtaGdJQ2JFZnd1TEhXMjBfQnZtZm5UUmcwdXJ0em94X2xyVlRUaEs?oc=5" data-title="Virat Kohli handed responsibility to ‘groom’ Shubman Gill and others by BCCI - Gulf News" data-summary="Virat Kohli handed responsibility to ‘groom’ Shubman Gill and others by BCCI Gulf News" data-source="Gulf News" data-published="2027-01-02T09:05:46+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMivgFBVV95cUxPLUtJcWQ4b0N4M2lQekJEUlk5SGpIRElrazFkTWRxUlBJRGNPVEpUa3BYYWJHNFZoY3FfSjNaanhMMUplQlcwQXhqYWpobEliUVRqVTdIeVFYN1Z0ZmQxTk10bXF3WTR3Tmx4WEpaOGlyQzNCVl9kUHR6Q2FGT1hjRG5FbXpFRFNWUi1raDgxZUZneWJDNGk4NVhQUG9pZUZ6WlNzX1Bhamh1LU1rV0lMVkZpWXBpRnRjSG1EbEl30gHQAUFVX3lxTE93ZW1ibmxHOUFhSENWeEZiTDJmSXRIM1BrNDFMMGdKQkNMeTQ5X1V4RFZVb3pJTHlnM3A0SkRFRnl6Z2xoZ0VEM2NjTF9ZNDJmQ2dYekVraW9IcGlHdUgzWUFBRzBSZXA2Q2pmTDZfOG8xb1Z2RnhEb0xEWGN4TXR5Z0lLeXBLRjNQejdfQzZ3OGZnQTRaWTUzWWpGcGUzQm1WUURKOU9GVGYtaGdJQ2JFZnd1TEhXMjBfQnZtZm5UUmcwdXJ0em94X2xyVlRUaEs?oc=5" target="_blank" rel="noopener">Virat Kohli handed responsibility to ‘groom’ Shubman Gill and others by BCCI - Gulf News</a>
+          <p class="summary">Virat Kohli handed responsibility to ‘groom’ Shubman Gill and others by BCCI Gulf News</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxPLUtJcWQ4b0N4M2lQekJEUlk5SGpIRElrazFkTWRxUlBJRGNPVEpUa3BYYWJHNFZoY3FfSjNaanhMMUplQlcwQXhqYWpobEliUVRqVTdIeVFYN1Z0ZmQxTk10bXF3WTR3Tmx4WEpaOGlyQzNCVl9kUHR6Q2FGT1hjRG5FbXpFRFNWUi1raDgxZUZneWJDNGk4NVhQUG9pZUZ6WlNzX1Bhamh1LU1rV0lMVkZpWXBpRnRjSG1EbEl30gHQAUFVX3lxTE93ZW1ibmxHOUFhSENWeEZiTDJmSXRIM1BrNDFMMGdKQkNMeTQ5X1V4RFZVb3pJTHlnM3A0SkRFRnl6Z2xoZ0VEM2NjTF9ZNDJmQ2dYekVraW9IcGlHdUgzWUFBRzBSZXA2Q2pmTDZfOG8xb1Z2RnhEb0xEWGN4TXR5Z0lLeXBLRjNQejdfQzZ3OGZnQTRaWTUzWWpGcGUzQm1WUURKOU9GVGYtaGdJQ2JFZnd1TEhXMjBfQnZtZm5UUmcwdXJ0em94X2xyVlRUaEs?oc=5" target="_blank" rel="noopener">Gulf News</a> &middot; <span class="pubdate">2 Jan, 09:05</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Virat Kohli handed responsibility to ‘groom’ Shubman Gill and others by BCCI - Gulf News" data-url="https://news.google.com/rss/articles/CBMivgFBVV95cUxPLUtJcWQ4b0N4M2lQekJEUlk5SGpIRElrazFkTWRxUlBJRGNPVEpUa3BYYWJHNFZoY3FfSjNaanhMMUplQlcwQXhqYWpobEliUVRqVTdIeVFYN1Z0ZmQxTk10bXF3WTR3Tmx4WEpaOGlyQzNCVl9kUHR6Q2FGT1hjRG5FbXpFRFNWUi1raDgxZUZneWJDNGk4NVhQUG9pZUZ6WlNzX1Bhamh1LU1rV0lMVkZpWXBpRnRjSG1EbEl30gHQAUFVX3lxTE93ZW1ibmxHOUFhSENWeEZiTDJmSXRIM1BrNDFMMGdKQkNMeTQ5X1V4RFZVb3pJTHlnM3A0SkRFRnl6Z2xoZ0VEM2NjTF9ZNDJmQ2dYekVraW9IcGlHdUgzWUFBRzBSZXA2Q2pmTDZfOG8xb1Z2RnhEb0xEWGN4TXR5Z0lLeXBLRjNQejdfQzZ3OGZnQTRaWTUzWWpGcGUzQm1WUURKOU9GVGYtaGdJQ2JFZnd1TEhXMjBfQnZtZm5UUmcwdXJ0em94X2xyVlRUaEs?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMi0gFBVV95cUxPajU4aFhWUWJNeHVDTktxSzd1NXFqc3ZpeWdKbGZqNFZZbXA4UkczRjUzSXZub0RRb3hfMlhYZHBQSS1wT2N5ZGdEWmxfYlZhMk05ZmhZM0IxcFIzTXprY0dXd1lSaUdjYUkwSnkzUlZaY1dPVDJ1V19MdnBoWGY4ZzJuZW03Tm1uQTBZWHZnWFk5alJkcUFnZUZ2aEtjTFFYaWFkMThodTFFUnlGdlBlNkY5VjJrbThBNkltRkM0LXAxd0NGckVVMmVpbU5Sd0IxX3fSAd8BQVVfeXFMUGFCZ3dXZXJyNndva3VFOU1RaE1qTUhlb3pzME1xZXRjQjNSaDVTTWFQb3NkbERHeXZoSWVYSGpJR3ZoWU5KeTg4TUhBbnQxTUViU1RrZFM1UHROcTRNOWxWMU01SWMxaUZjck1xdV81ZGhINlAzTmVHU3d4OGlDTzZvM2ZzSUVxM1JNSy02Z3lLRmZDX1plbHQtUklydmZoZ3FvcFdPSm9Fa2lERnpFNUkxRC1BdkNidFdHV2JtRWNlbGVTNGo3X1hUMGxGUXpLcVZ4czRFZ2kxWS03eElKcw?oc=5" data-title="&#x27;Not Ideal If They Don&#x27;t Feel Important&#x27;: BCCI Reveal Big Plan For Rohit Sharma And Virat Kohli Ahead Of 2027 World Cup - Outlook India" data-summary="&#x27;Not Ideal If They Don&#x27;t Feel Important&#x27;: BCCI Reveal Big Plan For Rohit Sharma And Virat Kohli Ahead Of 2027 World Cup Outlook India" data-source="Outlook India" data-published="2027-01-02T07:11:41+00:00" data-section="BCCI" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMi0gFBVV95cUxPajU4aFhWUWJNeHVDTktxSzd1NXFqc3ZpeWdKbGZqNFZZbXA4UkczRjUzSXZub0RRb3hfMlhYZHBQSS1wT2N5ZGdEWmxfYlZhMk05ZmhZM0IxcFIzTXprY0dXd1lSaUdjYUkwSnkzUlZaY1dPVDJ1V19MdnBoWGY4ZzJuZW03Tm1uQTBZWHZnWFk5alJkcUFnZUZ2aEtjTFFYaWFkMThodTFFUnlGdlBlNkY5VjJrbThBNkltRkM0LXAxd0NGckVVMmVpbU5Sd0IxX3fSAd8BQVVfeXFMUGFCZ3dXZXJyNndva3VFOU1RaE1qTUhlb3pzME1xZXRjQjNSaDVTTWFQb3NkbERHeXZoSWVYSGpJR3ZoWU5KeTg4TUhBbnQxTUViU1RrZFM1UHROcTRNOWxWMU01SWMxaUZjck1xdV81ZGhINlAzTmVHU3d4OGlDTzZvM2ZzSUVxM1JNSy02Z3lLRmZDX1plbHQtUklydmZoZ3FvcFdPSm9Fa2lERnpFNUkxRC1BdkNidFdHV2JtRWNlbGVTNGo3X1hUMGxGUXpLcVZ4czRFZ2kxWS03eElKcw?oc=5" target="_blank" rel="noopener">&#x27;Not Ideal If They Don&#x27;t Feel Important&#x27;: BCCI Reveal Big Plan For Rohit Sharma And Virat Kohli Ahead Of 2027 World Cup - Outlook India</a>
+          <p class="summary">&#x27;Not Ideal If They Don&#x27;t Feel Important&#x27;: BCCI Reveal Big Plan For Rohit Sharma And Virat Kohli Ahead Of 2027 World Cup Outlook India</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMi0gFBVV95cUxPajU4aFhWUWJNeHVDTktxSzd1NXFqc3ZpeWdKbGZqNFZZbXA4UkczRjUzSXZub0RRb3hfMlhYZHBQSS1wT2N5ZGdEWmxfYlZhMk05ZmhZM0IxcFIzTXprY0dXd1lSaUdjYUkwSnkzUlZaY1dPVDJ1V19MdnBoWGY4ZzJuZW03Tm1uQTBZWHZnWFk5alJkcUFnZUZ2aEtjTFFYaWFkMThodTFFUnlGdlBlNkY5VjJrbThBNkltRkM0LXAxd0NGckVVMmVpbU5Sd0IxX3fSAd8BQVVfeXFMUGFCZ3dXZXJyNndva3VFOU1RaE1qTUhlb3pzME1xZXRjQjNSaDVTTWFQb3NkbERHeXZoSWVYSGpJR3ZoWU5KeTg4TUhBbnQxTUViU1RrZFM1UHROcTRNOWxWMU01SWMxaUZjck1xdV81ZGhINlAzTmVHU3d4OGlDTzZvM2ZzSUVxM1JNSy02Z3lLRmZDX1plbHQtUklydmZoZ3FvcFdPSm9Fa2lERnpFNUkxRC1BdkNidFdHV2JtRWNlbGVTNGo3X1hUMGxGUXpLcVZ4czRFZ2kxWS03eElKcw?oc=5" target="_blank" rel="noopener">Outlook India</a> &middot; <span class="pubdate">2 Jan, 07:11</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="&#x27;Not Ideal If They Don&#x27;t Feel Important&#x27;: BCCI Reveal Big Plan For Rohit Sharma And Virat Kohli Ahead Of 2027 World Cup - Outlook India" data-url="https://news.google.com/rss/articles/CBMi0gFBVV95cUxPajU4aFhWUWJNeHVDTktxSzd1NXFqc3ZpeWdKbGZqNFZZbXA4UkczRjUzSXZub0RRb3hfMlhYZHBQSS1wT2N5ZGdEWmxfYlZhMk05ZmhZM0IxcFIzTXprY0dXd1lSaUdjYUkwSnkzUlZaY1dPVDJ1V19MdnBoWGY4ZzJuZW03Tm1uQTBZWHZnWFk5alJkcUFnZUZ2aEtjTFFYaWFkMThodTFFUnlGdlBlNkY5VjJrbThBNkltRkM0LXAxd0NGckVVMmVpbU5Sd0IxX3fSAd8BQVVfeXFMUGFCZ3dXZXJyNndva3VFOU1RaE1qTUhlb3pzME1xZXRjQjNSaDVTTWFQb3NkbERHeXZoSWVYSGpJR3ZoWU5KeTg4TUhBbnQxTUViU1RrZFM1UHROcTRNOWxWMU01SWMxaUZjck1xdV81ZGhINlAzTmVHU3d4OGlDTzZvM2ZzSUVxM1JNSy02Z3lLRmZDX1plbHQtUklydmZoZ3FvcFdPSm9Fa2lERnpFNUkxRC1BdkNidFdHV2JtRWNlbGVTNGo3X1hUMGxGUXpLcVZ4czRFZ2kxWS03eElKcw?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="rajasthan_royals">
+        <h2>Rajasthan Royals</h2>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMic0FVX3lxTE9NbWJ3THNqS1RGT0N4TExJRWgtSVN3T3I2Vkt1cTEwWC1Wd0lLQjZ2dXlQNHpHTUlmaTNHcXNZQjlYZ01SRWMwb1lRU282VU5obTgyNXc3cExiVXJFVDMyNTF2bWtENjFHRUg0UXRROXBwS2M?oc=5" data-title="Rajasthan Royals Squad - Auction Tracker IPL 2027 - Cricbuzz" data-summary="Rajasthan Royals Squad - Auction Tracker IPL 2027 Cricbuzz" data-source="Cricbuzz" data-published="2027-01-02T13:11:27+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMic0FVX3lxTE9NbWJ3THNqS1RGT0N4TExJRWgtSVN3T3I2Vkt1cTEwWC1Wd0lLQjZ2dXlQNHpHTUlmaTNHcXNZQjlYZ01SRWMwb1lRU282VU5obTgyNXc3cExiVXJFVDMyNTF2bWtENjFHRUg0UXRROXBwS2M?oc=5" target="_blank" rel="noopener">Rajasthan Royals Squad - Auction Tracker IPL 2027 - Cricbuzz</a>
+          <p class="summary">Rajasthan Royals Squad - Auction Tracker IPL 2027 Cricbuzz</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMic0FVX3lxTE9NbWJ3THNqS1RGT0N4TExJRWgtSVN3T3I2Vkt1cTEwWC1Wd0lLQjZ2dXlQNHpHTUlmaTNHcXNZQjlYZ01SRWMwb1lRU282VU5obTgyNXc3cExiVXJFVDMyNTF2bWtENjFHRUg0UXRROXBwS2M?oc=5" target="_blank" rel="noopener">Cricbuzz</a> &middot; <span class="pubdate">2 Jan, 13:11</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Rajasthan Royals Squad - Auction Tracker IPL 2027 - Cricbuzz" data-url="https://news.google.com/rss/articles/CBMic0FVX3lxTE9NbWJ3THNqS1RGT0N4TExJRWgtSVN3T3I2Vkt1cTEwWC1Wd0lLQjZ2dXlQNHpHTUlmaTNHcXNZQjlYZ01SRWMwb1lRU282VU5obTgyNXc3cExiVXJFVDMyNTF2bWtENjFHRUg0UXRROXBwS2M?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMi5gFBVV95cUxNcHdydGZqekRLLS1MTnpSTkdWNjItSDdtNFJwZjlpR3BpejJzcG4taFVOSUFsTE8waEFKNlZiM0dpempTZ1hDMzRHb01KVjljWHdoNDNZYWVtRHVzWXhfclVmMlFULVBoT09ycUJnOEpPeWJ0QUdFbndwVGdsSUt5TmhIcmc3VE1sV1MycUpSaTBtZzRhV3pQRFNiQjhGZmp3SnJEYmwyUGtSUkJmYm5BcWNucGpCU2Zaa3BaTU12NTRUdEhMUzNfWTVIam5nTnlXZlozWGFRQmdKTmtsb09GVmlXaDJydw?oc=5" data-title="Chennai Super Kings SRL vs Rajasthan Royals SRL on 03 Jan, 03:00 in Simulated Reality League Premier League SRL - Football.com" data-summary="Chennai Super Kings SRL vs Rajasthan Royals SRL on 03 Jan, 03:00 in Simulated Reality League Premier League SRL Football.com" data-source="Football.com" data-published="2027-01-02T12:05:30+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMi5gFBVV95cUxNcHdydGZqekRLLS1MTnpSTkdWNjItSDdtNFJwZjlpR3BpejJzcG4taFVOSUFsTE8waEFKNlZiM0dpempTZ1hDMzRHb01KVjljWHdoNDNZYWVtRHVzWXhfclVmMlFULVBoT09ycUJnOEpPeWJ0QUdFbndwVGdsSUt5TmhIcmc3VE1sV1MycUpSaTBtZzRhV3pQRFNiQjhGZmp3SnJEYmwyUGtSUkJmYm5BcWNucGpCU2Zaa3BaTU12NTRUdEhMUzNfWTVIam5nTnlXZlozWGFRQmdKTmtsb09GVmlXaDJydw?oc=5" target="_blank" rel="noopener">Chennai Super Kings SRL vs Rajasthan Royals SRL on 03 Jan, 03:00 in Simulated Reality League Premier League SRL - Football.com</a>
+          <p class="summary">Chennai Super Kings SRL vs Rajasthan Royals SRL on 03 Jan, 03:00 in Simulated Reality League Premier League SRL Football.com</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMi5gFBVV95cUxNcHdydGZqekRLLS1MTnpSTkdWNjItSDdtNFJwZjlpR3BpejJzcG4taFVOSUFsTE8waEFKNlZiM0dpempTZ1hDMzRHb01KVjljWHdoNDNZYWVtRHVzWXhfclVmMlFULVBoT09ycUJnOEpPeWJ0QUdFbndwVGdsSUt5TmhIcmc3VE1sV1MycUpSaTBtZzRhV3pQRFNiQjhGZmp3SnJEYmwyUGtSUkJmYm5BcWNucGpCU2Zaa3BaTU12NTRUdEhMUzNfWTVIam5nTnlXZlozWGFRQmdKTmtsb09GVmlXaDJydw?oc=5" target="_blank" rel="noopener">Football.com</a> &middot; <span class="pubdate">2 Jan, 12:05</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Chennai Super Kings SRL vs Rajasthan Royals SRL on 03 Jan, 03:00 in Simulated Reality League Premier League SRL - Football.com" data-url="https://news.google.com/rss/articles/CBMi5gFBVV95cUxNcHdydGZqekRLLS1MTnpSTkdWNjItSDdtNFJwZjlpR3BpejJzcG4taFVOSUFsTE8waEFKNlZiM0dpempTZ1hDMzRHb01KVjljWHdoNDNZYWVtRHVzWXhfclVmMlFULVBoT09ycUJnOEpPeWJ0QUdFbndwVGdsSUt5TmhIcmc3VE1sV1MycUpSaTBtZzRhV3pQRFNiQjhGZmp3SnJEYmwyUGtSUkJmYm5BcWNucGpCU2Zaa3BaTU12NTRUdEhMUzNfWTVIam5nTnlXZlozWGFRQmdKTmtsb09GVmlXaDJydw?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMiowFBVV95cUxPREk5ZmlObDVhZElub0h0cDBZNXA5dnpaTVJRMWFtbGJ0UEhHbzRpMDNiRDk1THp1UHd4MzVZWm5PdTEtYnpRQ29zblJldVVXdng5dzA5ZzNjZ0ZxNGVCdmVkcExTTXRidllNUDVESTRzZU1yMjZINVFQWXBjU040QTFBRV9MVm1XTlJZUng3NV9yel9FUGZMUEh2cHV4dnJhYmtj?oc=5" data-title="Yashasvi Jaiswal&#x27;s record-equalling hundred leads Mumbai into Vijay Hazare Trophy 2027 semi-finals - Rajasthan Royals" data-summary="Yashasvi Jaiswal&#x27;s record-equalling hundred leads Mumbai into Vijay Hazare Trophy 2027 semi-finals Rajasthan Royals" data-source="Rajasthan Royals" data-published="2027-01-02T11:19:00+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMiowFBVV95cUxPREk5ZmlObDVhZElub0h0cDBZNXA5dnpaTVJRMWFtbGJ0UEhHbzRpMDNiRDk1THp1UHd4MzVZWm5PdTEtYnpRQ29zblJldVVXdng5dzA5ZzNjZ0ZxNGVCdmVkcExTTXRidllNUDVESTRzZU1yMjZINVFQWXBjU040QTFBRV9MVm1XTlJZUng3NV9yel9FUGZMUEh2cHV4dnJhYmtj?oc=5" target="_blank" rel="noopener">Yashasvi Jaiswal&#x27;s record-equalling hundred leads Mumbai into Vijay Hazare Trophy 2027 semi-finals - Rajasthan Royals</a>
+          <p class="summary">Yashasvi Jaiswal&#x27;s record-equalling hundred leads Mumbai into Vijay Hazare Trophy 2027 semi-finals Rajasthan Royals</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMiowFBVV95cUxPREk5ZmlObDVhZElub0h0cDBZNXA5dnpaTVJRMWFtbGJ0UEhHbzRpMDNiRDk1THp1UHd4MzVZWm5PdTEtYnpRQ29zblJldVVXdng5dzA5ZzNjZ0ZxNGVCdmVkcExTTXRidllNUDVESTRzZU1yMjZINVFQWXBjU040QTFBRV9MVm1XTlJZUng3NV9yel9FUGZMUEh2cHV4dnJhYmtj?oc=5" target="_blank" rel="noopener">Rajasthan Royals</a> &middot; <span class="pubdate">2 Jan, 11:19</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Yashasvi Jaiswal&#x27;s record-equalling hundred leads Mumbai into Vijay Hazare Trophy 2027 semi-finals - Rajasthan Royals" data-url="https://news.google.com/rss/articles/CBMiowFBVV95cUxPREk5ZmlObDVhZElub0h0cDBZNXA5dnpaTVJRMWFtbGJ0UEhHbzRpMDNiRDk1THp1UHd4MzVZWm5PdTEtYnpRQ29zblJldVVXdng5dzA5ZzNjZ0ZxNGVCdmVkcExTTXRidllNUDVESTRzZU1yMjZINVFQWXBjU040QTFBRV9MVm1XTlJZUng3NV9yel9FUGZMUEh2cHV4dnJhYmtj?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://news.google.com/rss/articles/CBMiuwFBVV95cUxNTUI5NjQ3S0p3TjJ3U1QtREpJSWh4YkFEUllvTUY5Ql9oMXlVY0ZDY0NyTkUxQmVYMUVSTkZJTE5ZWGQtLWRtcGRHX29qOE5ad05leS1GSUVMdTlDenl4Vms5NjJPRzRvOUtmaDh4SmlyR090aEdsZUlfZnIwcU1VMmlJNTlzY1NtSHhpNTlXbzlEVjRJZ05rcjV0Q0hiU05aVWMwd0o5QVIyUWJKekl4YXhVZDBzdFRGMDlJ?oc=5" data-title="IPL 2027 Probable XI Spend: Mumbai Indians Edge Rajasthan Royals and Delhi Capitals - Oherald" data-summary="IPL 2027 Probable XI Spend: Mumbai Indians Edge Rajasthan Royals and Delhi Capitals Oherald" data-source="Oherald" data-published="2027-01-01T15:55:16+00:00" data-section="Rajasthan Royals" data-paywalled="false">
+          <a class="headline" href="https://news.google.com/rss/articles/CBMiuwFBVV95cUxNTUI5NjQ3S0p3TjJ3U1QtREpJSWh4YkFEUllvTUY5Ql9oMXlVY0ZDY0NyTkUxQmVYMUVSTkZJTE5ZWGQtLWRtcGRHX29qOE5ad05leS1GSUVMdTlDenl4Vms5NjJPRzRvOUtmaDh4SmlyR090aEdsZUlfZnIwcU1VMmlJNTlzY1NtSHhpNTlXbzlEVjRJZ05rcjV0Q0hiU05aVWMwd0o5QVIyUWJKekl4YXhVZDBzdFRGMDlJ?oc=5" target="_blank" rel="noopener">IPL 2027 Probable XI Spend: Mumbai Indians Edge Rajasthan Royals and Delhi Capitals - Oherald</a>
+          <p class="summary">IPL 2027 Probable XI Spend: Mumbai Indians Edge Rajasthan Royals and Delhi Capitals Oherald</p>
+          <span class="source"><a href="https://news.google.com/rss/articles/CBMiuwFBVV95cUxNTUI5NjQ3S0p3TjJ3U1QtREpJSWh4YkFEUllvTUY5Ql9oMXlVY0ZDY0NyTkUxQmVYMUVSTkZJTE5ZWGQtLWRtcGRHX29qOE5ad05leS1GSUVMdTlDenl4Vms5NjJPRzRvOUtmaDh4SmlyR090aEdsZUlfZnIwcU1VMmlJNTlzY1NtSHhpNTlXbzlEVjRJZ05rcjV0Q0hiU05aVWMwd0o5QVIyUWJKekl4YXhVZDBzdFRGMDlJ?oc=5" target="_blank" rel="noopener">Oherald</a> &middot; <span class="pubdate">1 Jan, 15:55</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="IPL 2027 Probable XI Spend: Mumbai Indians Edge Rajasthan Royals and Delhi Capitals - Oherald" data-url="https://news.google.com/rss/articles/CBMiuwFBVV95cUxNTUI5NjQ3S0p3TjJ3U1QtREpJSWh4YkFEUllvTUY5Ql9oMXlVY0ZDY0NyTkUxQmVYMUVSTkZJTE5ZWGQtLWRtcGRHX29qOE5ad05leS1GSUVMdTlDenl4Vms5NjJPRzRvOUtmaDh4SmlyR090aEdsZUlfZnIwcU1VMmlJNTlzY1NtSHhpNTlXbzlEVjRJZ05rcjV0Q0hiU05aVWMwd0o5QVIyUWJKekl4YXhVZDBzdFRGMDlJ?oc=5">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="cricket">
+        <h2>Cricket</h2>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1570064.html?ex_cid=OTC-RSS" data-title="Rohit&#x27;s 300th ODI to kick off Zimbabwe&#x27;s historic tour of India" data-summary="Belgium-born Antum Naqvi could make his ODI debut for Zimbabwe" data-source="ESPNcricinfo" data-published="2027-01-02T13:07:36+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1570064.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Rohit&#x27;s 300th ODI to kick off Zimbabwe&#x27;s historic tour of India</a>
+          <p class="summary">Belgium-born Antum Naqvi could make his ODI debut for Zimbabwe</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1570064.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">2 Jan, 13:07</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Rohit&#x27;s 300th ODI to kick off Zimbabwe&#x27;s historic tour of India" data-url="https://www.cricinfo.com/ci/content/story/1570064.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1570071.html?ex_cid=OTC-RSS" data-title="Jaiswal ton puts Mumbai in VHT 2026-27 semi-final" data-summary="His fifth century of the tournament helped Mumbai chase down a target of 328 with ease" data-source="ESPNcricinfo" data-published="2027-01-02T12:58:44+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1570071.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Jaiswal ton puts Mumbai in VHT 2026-27 semi-final</a>
+          <p class="summary">His fifth century of the tournament helped Mumbai chase down a target of 328 with ease</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1570071.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">2 Jan, 12:58</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Jaiswal ton puts Mumbai in VHT 2026-27 semi-final" data-url="https://www.cricinfo.com/ci/content/story/1570071.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1570070.html?ex_cid=OTC-RSS" data-title="Thunder go top of table after scorching Scorchers again" data-summary="Scorchers&#x27; season is in freefall having lost both their fixtures against Thunder by margins of 80-plus runs" data-source="ESPNcricinfo" data-published="2027-01-02T12:11:59+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1570070.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Thunder go top of table after scorching Scorchers again</a>
+          <p class="summary">Scorchers&#x27; season is in freefall having lost both their fixtures against Thunder by margins of 80-plus runs</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1570070.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">2 Jan, 12:11</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Thunder go top of table after scorching Scorchers again" data-url="https://www.cricinfo.com/ci/content/story/1570070.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.cricinfo.com/ci/content/story/1570069.html?ex_cid=OTC-RSS" data-title="Malewar, Shorey power Vidarbha into Vijay Hazare Trophy semis" data-summary="Malewar and Shorey put on 198 runs in the 261 chase after the Vidarbha bowlers troubled the Chhattisgarh line-up" data-source="ESPNcricinfo" data-published="2027-01-02T11:55:46+00:00" data-section="Cricket" data-paywalled="false">
+          <a class="headline" href="https://www.cricinfo.com/ci/content/story/1570069.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">Malewar, Shorey power Vidarbha into Vijay Hazare Trophy semis</a>
+          <p class="summary">Malewar and Shorey put on 198 runs in the 261 chase after the Vidarbha bowlers troubled the Chhattisgarh line-up</p>
+          <span class="source"><a href="https://www.cricinfo.com/ci/content/story/1570069.html?ex_cid=OTC-RSS" target="_blank" rel="noopener">ESPNcricinfo</a> &middot; <span class="pubdate">2 Jan, 11:55</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Malewar, Shorey power Vidarbha into Vijay Hazare Trophy semis" data-url="https://www.cricinfo.com/ci/content/story/1570069.html?ex_cid=OTC-RSS">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="sport">
+        <h2>Sport</h2>
+        <article class="story" data-id="https://www.skysports.com/football/brentford-vs-crystal-palace/live/559626" data-title="Brentford vs Crystal Palace team news LIVE!" data-summary="Brentford
+                          vs Crystal Palace. Premier League. Sorry, this blog is currently unavailable. Please try again later." data-source="Sky Sports" data-published="2027-01-02T13:30:00+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.skysports.com/football/brentford-vs-crystal-palace/live/559626" target="_blank" rel="noopener">Brentford vs Crystal Palace team news LIVE!</a>
+          <p class="summary">Brentford
+                          vs Crystal Palace. Premier League. Sorry, this blog is currently unavailable. Please try again later.</p>
+          <span class="source"><a href="https://www.skysports.com/football/brentford-vs-crystal-palace/live/559626" target="_blank" rel="noopener">Sky Sports</a> &middot; <span class="pubdate">2 Jan, 13:30</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Brentford vs Crystal Palace team news LIVE!" data-url="https://www.skysports.com/football/brentford-vs-crystal-palace/live/559626">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/sport/football/articles/c9m22yp3gm28o?at_medium=RSS&amp;at_campaign=rss" data-title="Benitez appointed as Ipswich boss" data-summary="Rafael Benitez has been appointed as the new manager of Ipswich Town on a deal until the summer of 2029. Benitez, who managed Liverpool to Champions League success in 2005, replaces Gary O&#x27;Neil who was sacked following a 4-0 defeat by Brighton on 20 December. The 66-year-old, who has also had spells at Real Madrid, Newcastle United and Inter Milan among others, has been out of work since the summer after being sacked by Greek side Panathinaikos." data-source="BBC News" data-published="2027-01-02T12:48:39+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/sport/football/articles/c9m22yp3gm28o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Benitez appointed as Ipswich boss</a>
+          <p class="summary">Rafael Benitez has been appointed as the new manager of Ipswich Town on a deal until the summer of 2029. Benitez, who managed Liverpool to Champions League success in 2005, replaces Gary O&#x27;Neil who was sacked following a 4-0 defeat by Brighton on 20 December. The 66-year-old, who has also had spells at Real Madrid, Newcastle United and Inter Milan among others, has been out of work since the summer after being sacked by Greek side Panathinaikos.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/sport/football/articles/c9m22yp3gm28o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">2 Jan, 12:48</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Benitez appointed as Ipswich boss" data-url="https://www.bbc.co.uk/sport/football/articles/c9m22yp3gm28o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.skysports.com/watch/video/13629335/rafa-benitez-paul-merson-reacts-to-ipswichs-appointment-of-former-liverpool-boss" data-title="&#x27;Flabbergasted!&#x27; - Merse reacts to Ipswich&#x27;s Benitez appointment" data-summary="Paul Merson admits he&#x27;s &#x27;flabbergasted&#x27; by Ipswich&#x27;s appointment of Rafa Benitez as their new manager." data-source="Sky Sports" data-published="2027-01-02T12:11:00+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.skysports.com/watch/video/13629335/rafa-benitez-paul-merson-reacts-to-ipswichs-appointment-of-former-liverpool-boss" target="_blank" rel="noopener">&#x27;Flabbergasted!&#x27; - Merse reacts to Ipswich&#x27;s Benitez appointment</a>
+          <p class="summary">Paul Merson admits he&#x27;s &#x27;flabbergasted&#x27; by Ipswich&#x27;s appointment of Rafa Benitez as their new manager.</p>
+          <span class="source"><a href="https://www.skysports.com/watch/video/13629335/rafa-benitez-paul-merson-reacts-to-ipswichs-appointment-of-former-liverpool-boss" target="_blank" rel="noopener">Sky Sports</a> &middot; <span class="pubdate">2 Jan, 12:11</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="&#x27;Flabbergasted!&#x27; - Merse reacts to Ipswich&#x27;s Benitez appointment" data-url="https://www.skysports.com/watch/video/13629335/rafa-benitez-paul-merson-reacts-to-ipswichs-appointment-of-former-liverpool-boss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/sport/rugby-union/videos/c804459vneneo?at_medium=RSS&amp;at_campaign=rss" data-title="Stratford on Sale move, motherhood &amp; Lions hopes" data-summary="England&#x27;s 2025 Women&#x27;s Rugby World Cup winning captain Zoe Stratford tells BBC Sport about joining Sale Sharks, adapting to motherhood and her British &amp; Irish Lions tour hopes." data-source="BBC News" data-published="2027-01-02T12:03:54+00:00" data-section="Sport" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/sport/rugby-union/videos/c804459vneneo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Stratford on Sale move, motherhood &amp; Lions hopes</a>
+          <p class="summary">England&#x27;s 2025 Women&#x27;s Rugby World Cup winning captain Zoe Stratford tells BBC Sport about joining Sale Sharks, adapting to motherhood and her British &amp; Irish Lions tour hopes.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/sport/rugby-union/videos/c804459vneneo?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">2 Jan, 12:03</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Stratford on Sale move, motherhood &amp; Lions hopes" data-url="https://www.bbc.co.uk/sport/rugby-union/videos/c804459vneneo?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+      <section class="section" data-topic="india">
+        <h2>India News</h2>
+        <article class="story" data-id="https://timesofindia.indiatimes.com/world/us/a-pink-flamingo-escaped-from-a-utah-aviary-in-the-late-1980s-and-nobody-could-catch-him-he-kept-coming-back-to-the-great-salt-lake-in-winter-living-on-brine-shrimp-until-2005/articleshow/137247494.cms" data-title="Utah&#x27;s Escaped Pink Flamingo Evaded Capture for Years, Surviving on Brine Shrimp at Great Salt Lake" data-summary="In 1988, Pink Floyd escaped Salt Lake City&#x27;s Tracy Aviary and settled at Great Salt Lake. He survived on brine shrimp, returned in winter, and turned up in Idaho and neighboring states. Aviary staff tried bait and nets, but he stayed free. Friends for Floyd urged imports; officials warned of food-web risks. His last recorded winter visit came in 2005, ending 17 years of Utah sightings." data-source="Times of India" data-published="2027-01-02T13:37:38+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://timesofindia.indiatimes.com/world/us/a-pink-flamingo-escaped-from-a-utah-aviary-in-the-late-1980s-and-nobody-could-catch-him-he-kept-coming-back-to-the-great-salt-lake-in-winter-living-on-brine-shrimp-until-2005/articleshow/137247494.cms" target="_blank" rel="noopener">Utah&#x27;s Escaped Pink Flamingo Evaded Capture for Years, Surviving on Brine Shrimp at Great Salt Lake</a>
+          <p class="summary">In 1988, Pink Floyd escaped Salt Lake City&#x27;s Tracy Aviary and settled at Great Salt Lake. He survived on brine shrimp, returned in winter, and turned up in Idaho and neighboring states. Aviary staff tried bait and nets, but he stayed free. Friends for Floyd urged imports; officials warned of food-web risks. His last recorded winter visit came in 2005, ending 17 years of Utah sightings.</p>
+          <span class="source"><a href="https://timesofindia.indiatimes.com/world/us/a-pink-flamingo-escaped-from-a-utah-aviary-in-the-late-1980s-and-nobody-could-catch-him-he-kept-coming-back-to-the-great-salt-lake-in-winter-living-on-brine-shrimp-until-2005/articleshow/137247494.cms" target="_blank" rel="noopener">Times of India</a> &middot; <span class="pubdate">2 Jan, 13:37</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Utah&#x27;s Escaped Pink Flamingo Evaded Capture for Years, Surviving on Brine Shrimp at Great Salt Lake" data-url="https://timesofindia.indiatimes.com/world/us/a-pink-flamingo-escaped-from-a-utah-aviary-in-the-late-1980s-and-nobody-could-catch-him-he-kept-coming-back-to-the-great-salt-lake-in-winter-living-on-brine-shrimp-until-2005/articleshow/137247494.cms">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.hindustantimes.com/india-news/congress-sets-up-seven-member-task-force-to-track-delimitation-exercise-101798895573786.html" data-title="Congress sets up seven-member task force to track delimitation exercise" data-summary="The Lok Sabha Speaker will nominate five MPs representing the state or Union territory concerned, while the speaker of legislative assemblies will nominate five MLAs" data-source="Hindustan Times" data-published="2027-01-02T13:12:53+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://www.hindustantimes.com/india-news/congress-sets-up-seven-member-task-force-to-track-delimitation-exercise-101798895573786.html" target="_blank" rel="noopener">Congress sets up seven-member task force to track delimitation exercise</a>
+          <p class="summary">The Lok Sabha Speaker will nominate five MPs representing the state or Union territory concerned, while the speaker of legislative assemblies will nominate five MLAs</p>
+          <span class="source"><a href="https://www.hindustantimes.com/india-news/congress-sets-up-seven-member-task-force-to-track-delimitation-exercise-101798895573786.html" target="_blank" rel="noopener">Hindustan Times</a> &middot; <span class="pubdate">2 Jan, 13:12</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Congress sets up seven-member task force to track delimitation exercise" data-url="https://www.hindustantimes.com/india-news/congress-sets-up-seven-member-task-force-to-track-delimitation-exercise-101798895573786.html">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://www.bbc.co.uk/news/articles/c5x220xz21k4o?at_medium=RSS&amp;at_campaign=rss" data-title="Kashmir&#x27;s locals become lifeline for tourists stranded in snowfall" data-summary="When snow fell across Indian-administered Kashmir on Christmas Day, it was a promising start to the holiday season for people like Imtiyaz Ahmad Mir, a travel agent in the resort town of Sonamarg. But within days, the snow that had brought holidaymakers to the picturesque town had made it impossible for many of them to leave." data-source="BBC News" data-published="2027-01-01T22:23:24+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://www.bbc.co.uk/news/articles/c5x220xz21k4o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">Kashmir&#x27;s locals become lifeline for tourists stranded in snowfall</a>
+          <p class="summary">When snow fell across Indian-administered Kashmir on Christmas Day, it was a promising start to the holiday season for people like Imtiyaz Ahmad Mir, a travel agent in the resort town of Sonamarg. But within days, the snow that had brought holidaymakers to the picturesque town had made it impossible for many of them to leave.</p>
+          <span class="source"><a href="https://www.bbc.co.uk/news/articles/c5x220xz21k4o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">BBC News</a> &middot; <span class="pubdate">1 Jan, 22:23</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Kashmir&#x27;s locals become lifeline for tourists stranded in snowfall" data-url="https://www.bbc.co.uk/news/articles/c5x220xz21k4o?at_medium=RSS&amp;at_campaign=rss">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+        <article class="story" data-id="https://timesofindia.indiatimes.com/world/us/do-indians-want-other-indians-to-be-out-of-the-us-h-1b-redditor-raises-controversial-debate-over-visa-holders-and-green-card-holders/articleshow/137249501.cms" data-title="Do Indians want other Indians to be out of the US? H-1B Redditor raises controversial debate over visa holders and Green Card holders" data-summary="" data-source="Times of India" data-published="2027-01-02T13:04:05+00:00" data-section="India News" data-paywalled="false">
+          <a class="headline" href="https://timesofindia.indiatimes.com/world/us/do-indians-want-other-indians-to-be-out-of-the-us-h-1b-redditor-raises-controversial-debate-over-visa-holders-and-green-card-holders/articleshow/137249501.cms" target="_blank" rel="noopener">Do Indians want other Indians to be out of the US? H-1B Redditor raises controversial debate over visa holders and Green Card holders</a>
+          <p class="summary"></p>
+          <span class="source"><a href="https://timesofindia.indiatimes.com/world/us/do-indians-want-other-indians-to-be-out-of-the-us-h-1b-redditor-raises-controversial-debate-over-visa-holders-and-green-card-holders/articleshow/137249501.cms" target="_blank" rel="noopener">Times of India</a> &middot; <span class="pubdate">2 Jan, 13:04</span></span>
+          
+          <button type="button" class="share-btn" hidden data-title="Do Indians want other Indians to be out of the US? H-1B Redditor raises controversial debate over visa holders and Green Card holders" data-url="https://timesofindia.indiatimes.com/world/us/do-indians-want-other-indians-to-be-out-of-the-us-h-1b-redditor-raises-controversial-debate-over-visa-holders-and-green-card-holders/articleshow/137249501.cms">&#8599; Share</button>
+          <button type="button" class="bookmark-btn" aria-label="Bookmark this story">&#9734; Bookmark</button>
+        </article>
+      </section>
+  </main>
+  <div id="bookmarks-view" hidden></div>
+  <footer>Built automatically from live RSS feeds &mdash; no AI-generated content.</footer>
+  <script>
+    (function () {
+      var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.section'));
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach(function (c) { c.classList.remove('active'); });
+          chip.classList.add('active');
+          var topic = chip.getAttribute('data-topic');
+          sections.forEach(function (s) {
+            s.hidden = topic !== 'all' && s.getAttribute('data-topic') !== topic;
+          });
+        });
+      });
+
+      if (navigator.share) {
+        Array.prototype.slice.call(document.querySelectorAll('.share-btn')).forEach(function (btn) {
+          btn.hidden = false;
+          btn.addEventListener('click', function () {
+            navigator.share({
+              title: btn.getAttribute('data-title'),
+              url: btn.getAttribute('data-url')
+            }).catch(function () {});
+          });
+        });
+      }
+
+      // Dark mode - persisted, applied before paint on every future load by
+      // the small script at the top of <head>; this handler just flips it.
+      var themeToggle = document.getElementById('theme-toggle');
+      function refreshThemeLabel() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeToggle.textContent = isDark ? '☀️ Light mode' : '🌙 Dark mode';
+      }
+      refreshThemeLabel();
+      themeToggle.addEventListener('click', function () {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          try { localStorage.setItem('manojTheme', 'light'); } catch (e) {}
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          try { localStorage.setItem('manojTheme', 'dark'); } catch (e) {}
+        }
+        refreshThemeLabel();
+      });
+
+      // Bookmarks - stores each bookmarked story's full content (not just
+      // its link), because tomorrow's rebuild removes the story from this
+      // page entirely; only localStorage will still have it. Shared across
+      // every page on this site (today's edition, any archive date) since
+      // localStorage is per-origin, not per-page.
+      var BOOKMARK_KEY = 'manojBookmarks';
+
+      function getBookmarks() {
+        try { return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '[]'); }
+        catch (e) { return []; }
+      }
+      function saveBookmarks(list) {
+        try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+      function updateBookmarksCount() {
+        var el = document.getElementById('bookmarks-count');
+        if (el) el.textContent = getBookmarks().length;
+      }
+      function syncBookmarkButtons() {
+        var bookmarks = getBookmarks();
+        Array.prototype.slice.call(document.querySelectorAll('.story')).forEach(function (story) {
+          var id = story.getAttribute('data-id');
+          var btn = story.querySelector('.bookmark-btn');
+          if (!btn) return;
+          var bookmarked = bookmarks.some(function (b) { return b.id === id; });
+          btn.classList.toggle('active', bookmarked);
+          btn.innerHTML = bookmarked ? '★ Bookmarked' : '☆ Bookmark';
+        });
+        updateBookmarksCount();
+      }
+      function toggleBookmark(story) {
+        var id = story.getAttribute('data-id');
+        var bookmarks = getBookmarks();
+        var idx = -1;
+        for (var i = 0; i < bookmarks.length; i++) {
+          if (bookmarks[i].id === id) { idx = i; break; }
+        }
+        if (idx >= 0) {
+          bookmarks.splice(idx, 1);
+        } else {
+          bookmarks.unshift({
+            id: id,
+            title: story.getAttribute('data-title'),
+            summary: story.getAttribute('data-summary'),
+            source: story.getAttribute('data-source'),
+            published: story.getAttribute('data-published'),
+            section: story.getAttribute('data-section'),
+            paywalled: story.getAttribute('data-paywalled') === 'true'
+          });
+        }
+        saveBookmarks(bookmarks);
+        syncBookmarkButtons();
+        if (!bookmarksView.hidden) renderBookmarksView();
+      }
+      Array.prototype.slice.call(document.querySelectorAll('.bookmark-btn')).forEach(function (btn) {
+        btn.addEventListener('click', function () { toggleBookmark(btn.closest('.story')); });
+      });
+      syncBookmarkButtons();
+
+      function escapeHtml(s) {
+        var div = document.createElement('div');
+        div.textContent = s || '';
+        return div.innerHTML;
+      }
+      function renderBookmarksView() {
+        var bookmarks = getBookmarks();
+        if (!bookmarks.length) {
+          bookmarksView.innerHTML = '<p class="bookmarks-empty">No bookmarks yet &mdash; tap Bookmark on any story to save it here, even after it drops off the daily page.</p>';
+          return;
+        }
+        bookmarksView.innerHTML = bookmarks.map(function (b) {
+          var paywallHtml = b.paywalled ? '<span class="paywall">🔒 May require a subscription</span>' : '';
+          var pub = '';
+          try {
+            pub = new Date(b.published).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+          } catch (e) {}
+          return '<article class="story">' +
+            '<span class="pick-topic">' + escapeHtml(b.section) + '</span>' +
+            '<a class="headline" href="' + escapeHtml(b.id) + '" target="_blank" rel="noopener">' + escapeHtml(b.title) + '</a>' +
+            '<p class="summary">' + escapeHtml(b.summary) + '</p>' +
+            '<span class="source">' + escapeHtml(b.source) + (pub ? ' &middot; <span class="pubdate">' + escapeHtml(pub) + '</span>' : '') + '</span>' +
+            paywallHtml +
+            '<button type="button" class="bookmark-btn active" data-bookmark-id="' + escapeHtml(b.id) + '">★ Remove bookmark</button>' +
+            '</article>';
+        }).join('');
+        Array.prototype.slice.call(bookmarksView.querySelectorAll('.bookmark-btn')).forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-bookmark-id');
+            saveBookmarks(getBookmarks().filter(function (b) { return b.id !== id; }));
+            syncBookmarkButtons();
+            renderBookmarksView();
+          });
+        });
+      }
+
+      var bookmarksToggle = document.getElementById('bookmarks-toggle');
+      var bookmarksView = document.getElementById('bookmarks-view');
+      var mainEl = document.querySelector('main');
+      var filterBarEl = document.querySelector('.filter-bar');
+      var topPicksEl = document.querySelector('.top-picks');
+      var introEl = document.querySelector('.intro');
+      bookmarksToggle.addEventListener('click', function () {
+        var showingBookmarks = !bookmarksView.hidden;
+        bookmarksView.hidden = showingBookmarks;
+        mainEl.hidden = !showingBookmarks;
+        if (filterBarEl) filterBarEl.hidden = !showingBookmarks;
+        if (topPicksEl) topPicksEl.hidden = !showingBookmarks;
+        if (introEl) introEl.hidden = !showingBookmarks;
+        bookmarksToggle.classList.toggle('active', !showingBookmarks);
+        if (!showingBookmarks) renderBookmarksView();
+      });
+    })();
+  </script>
+</body>
+</html>
